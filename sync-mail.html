@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sync Mail — Mail Migration Suite</title>
+<link rel="icon" href="10507049.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05080f;
+  --surface: #0b1120;
+  --surface2: #101929;
+  --surface3: #162035;
+  --border: rgba(30,120,255,0.10);
+  --border2: rgba(30,120,255,0.20);
+  --border3: rgba(30,120,255,0.35);
+  --blue: #1e78ff;
+  --blue2: #0a4fd4;
+  --blue-light: #4a9eff;
+  --blue-glow: rgba(30,120,255,0.18);
+  --blue-glow2: rgba(30,120,255,0.08);
+  --text: #e8eef8;
+  --text2: #7a90b0;
+  --text3: #3a5070;
+  --success: #1fd87e;
+  --warning: #f5a623;
+  --danger: #f04040;
+  --font: 'Barlow', sans-serif;
+  --heading: 'Barlow Condensed', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --r: 10px;
+  --r-sm: 6px;
+  --r-lg: 16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px;}
+
+/* ══ LOGIN ══ */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.login-rays{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 900px 700px at 50% 0%,rgba(30,120,255,0.12) 0%,transparent 65%),
+    radial-gradient(ellipse 500px 500px at 10% 80%,rgba(10,79,212,0.08) 0%,transparent 60%);
+}
+.login-dots{
+  position:absolute;inset:0;
+  background-image:radial-gradient(circle,rgba(30,120,255,0.15) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+.login-wrap{
+  position:relative;width:960px;display:flex;gap:0;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--r-lg);overflow:hidden;
+}
+.login-left{
+  flex:1;padding:60px 48px;
+  background:linear-gradient(160deg,#0a1525 0%,#061030 100%);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.login-brand{display:flex;align-items:center;gap:14px;margin-bottom:48px;}
+.brand-logo{width:52px;height:52px;flex-shrink:0;object-fit:contain;}
+.brand-name{font-family:var(--heading);font-size:22px;font-weight:800;letter-spacing:1px;line-height:1.1;}
+.brand-name span{color:var(--blue-light);}
+.brand-tagline{font-size:11px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.login-hero-title{
+  font-family:var(--heading);font-size:46px;font-weight:800;
+  line-height:1.05;letter-spacing:-0.5px;margin-bottom:16px;
+}
+.login-hero-title em{color:var(--blue-light);font-style:normal;}
+.login-hero-sub{font-size:15px;color:var(--text2);line-height:1.7;max-width:320px;}
+.login-stats{display:flex;gap:32px;margin-top:40px;}
+.ls-item .ls-val{font-family:var(--heading);font-size:28px;font-weight:800;color:var(--blue-light);}
+.ls-item .ls-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;}
+
+.login-right{width:380px;padding:52px 44px;display:flex;flex-direction:column;}
+.login-right h2{font-family:var(--heading);font-size:28px;font-weight:700;margin-bottom:6px;}
+.login-right p{font-size:14px;color:var(--text2);margin-bottom:36px;}
+.fg{margin-bottom:18px;}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:7px;}
+.fg input{
+  width:100%;background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--r-sm);padding:12px 16px;font-family:var(--font);
+  font-size:14px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.fg input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow);}
+.fg input::placeholder{color:var(--text3);}
+.btn-login{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  border:none;border-radius:var(--r-sm);font-family:var(--heading);
+  font-size:16px;font-weight:700;color:#fff;cursor:pointer;
+  letter-spacing:.5px;transition:opacity .2s,transform .1s;margin-top:4px;
+}
+.btn-login:hover{opacity:.88;}
+.btn-login:active{transform:scale(.99);}
+.login-hint{text-align:center;font-size:12px;color:var(--text3);margin-top:18px;}
+
+/* ══ APP LAYOUT ══ */
+#app{display:none;min-height:100vh;}
+.layout{display:flex;min-height:100vh;}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:220px;flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.sb-brand{
+  padding:20px 18px 18px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.sb-brand img{width:36px;height:36px;}
+.sb-brand-text{font-family:var(--heading);font-size:16px;font-weight:800;letter-spacing:.5px;line-height:1.1;}
+.sb-brand-text span{color:var(--blue-light);}
+.sb-brand-sub{font-size:9px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;}
+
+.sb-body{flex:1;padding:12px 10px;}
+.sb-section-label{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;padding:14px 8px 6px;}
+.nav-item{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 10px;border-radius:var(--r-sm);
+  cursor:pointer;font-size:13px;font-weight:500;
+  color:var(--text2);transition:all .15s;
+  border:none;background:none;width:100%;text-align:left;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--blue-glow);color:var(--blue-light);border:1px solid var(--border2);}
+.nav-item .ni{font-size:15px;width:18px;text-align:center;flex-shrink:0;}
+.nav-badge{margin-left:auto;background:var(--blue);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;}
+
+.sb-bottom{padding:14px;border-top:1px solid var(--border);}
+.sb-user{display:flex;align-items:center;gap:9px;}
+.sb-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.sb-uname{font-size:13px;font-weight:600;}
+.sb-urole{font-size:10px;color:var(--text3);}
+.btn-logout{margin-left:auto;background:none;border:none;color:var(--text3);cursor:pointer;font-size:15px;transition:color .15s;}
+.btn-logout:hover{color:var(--danger);}
+
+/* ── Main ── */
+.main{flex:1;overflow-y:auto;background:var(--bg);}
+.page{display:none;padding:28px 32px;}
+.page.active{display:block;}
+
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:26px;}
+.page-title{font-family:var(--heading);font-size:26px;font-weight:800;letter-spacing:-.3px;}
+.page-sub{font-size:13px;color:var(--text2);margin-top:2px;}
+
+/* ── Buttons ── */
+.btn{
+  padding:10px 20px;border-radius:var(--r-sm);
+  font-family:var(--font);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .15s;border:none;
+}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;}
+.btn-primary:hover{opacity:.88;}
+.btn-outline{background:none;border:1px solid var(--border2);color:var(--text2);}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue-light);}
+.btn-danger-outline{background:none;border:1px solid rgba(240,64,64,.3);color:var(--danger);}
+.btn-danger-outline:hover{background:rgba(240,64,64,.08);}
+.btn-sm{padding:6px 14px;font-size:12px;}
+.btn-icon{padding:7px 10px;}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.card-title{font-family:var(--heading);font-size:14px;font-weight:700;letter-spacing:.3px;color:var(--text2);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-title span{color:var(--blue-light);}
+
+/* ── Stats grid ── */
+.stats-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.stats-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blue),transparent);}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-bottom:8px;}
+.stat-value{font-family:var(--heading);font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1;}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:5px;}
+.stat-blue{color:var(--blue-light);}
+.stat-green{color:var(--success);}
+.stat-orange{color:var(--warning);}
+.stat-red{color:var(--danger);}
+
+/* ── Grid ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.g13{display:grid;grid-template-columns:1fr 3fr;gap:16px;}
+
+/* ── Table ── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;padding:8px 12px;border-bottom:1px solid var(--border);}
+.tbl td{padding:12px 12px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--surface2);}
+.empty-cell{padding:18px 12px;text-align:center;color:var(--text3);font-size:12px;}
+.empty-list{padding:18px;border:1px dashed var(--border2);border-radius:var(--r);background:var(--surface2);text-align:center;color:var(--text3);font-size:12px;}
+.dropzone{border:2px dashed var(--border2);border-radius:var(--r);padding:48px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s;}
+.dropzone.drag{border-color:var(--blue);background:var(--blue-glow2);}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;}
+.badge-blue{background:rgba(30,120,255,.12);color:var(--blue-light);}
+.badge-green{background:rgba(31,216,126,.1);color:var(--success);}
+.badge-orange{background:rgba(245,166,35,.1);color:var(--warning);}
+.badge-red{background:rgba(240,64,64,.1);color:var(--danger);}
+.badge-gray{background:var(--surface3);color:var(--text2);}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+.badge-blue .badge-dot,.badge-green .badge-dot{animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* ── Forms ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+.ig{margin-bottom:0;}
+.ig label{display:block;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;}
+.ig input,.ig select,.ig textarea{
+  width:100%;background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--r-sm);padding:9px 12px;font-family:var(--font);
+  font-size:13px;color:var(--text);outline:none;transition:border-color .2s;
+}
+.ig input:focus,.ig select:focus,.ig textarea:focus{border-color:var(--blue);}
+.ig input::placeholder,.ig textarea::placeholder{color:var(--text3);}
+.ig select{cursor:pointer;}
+.ig select option{background:var(--surface2);}
+.ig textarea{resize:vertical;min-height:80px;}
+
+/* ── Server card pair ── */
+.server-pair{display:grid;grid-template-columns:1fr 48px 1fr;gap:0;align-items:start;margin-bottom:16px;}
+.server-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+.server-box.src{border-top:2px solid var(--warning);}
+.server-box.dst{border-top:2px solid var(--success);}
+.server-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:7px;}
+.server-label.src-l{color:var(--warning);}
+.server-label.dst-l{color:var(--success);}
+.sdot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+.server-arrow{display:flex;align-items:flex-start;justify-content:center;padding-top:60px;font-size:22px;color:var(--text3);}
+
+/* ── Options chips ── */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.chip{
+  display:flex;align-items:center;gap:7px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:8px 12px;cursor:pointer;
+  transition:all .15s;font-size:12px;font-weight:500;
+}
+.chip:hover{border-color:var(--border2);}
+.chip.on{border-color:var(--blue);background:var(--blue-glow);color:var(--blue-light);}
+.chip-box{width:14px;height:14px;border:1.5px solid var(--border2);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .15s;flex-shrink:0;}
+.chip.on .chip-box{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+/* ── Progress ── */
+.prog-track{height:5px;background:var(--surface3);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-light));border-radius:99px;transition:width .4s ease;}
+.prog-lg{height:8px;border-radius:99px;}
+
+/* ── Terminal ── */
+.terminal{
+  background:#030609;border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:14px 16px;
+  font-family:var(--mono);font-size:11.5px;
+  height:180px;overflow-y:auto;line-height:1.9;
+}
+.tl{margin-bottom:0;}
+.tl-i{color:#5a8eff;}
+.tl-s{color:var(--success);}
+.tl-w{color:var(--warning);}
+.tl-e{color:var(--danger);}
+.tl-m{color:var(--text3);}
+
+/* ── Connection card ── */
+.conn-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;
+  display:flex;align-items:center;gap:12px;
+  transition:border-color .15s;
+}
+.conn-card:hover{border-color:var(--border2);}
+.conn-icon{
+  width:42px;height:42px;border-radius:var(--r-sm);
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.conn-info{flex:1;min-width:0;}
+.conn-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.conn-host{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.conn-actions{display:flex;gap:6px;flex-shrink:0;}
+
+/* ── Account card ── */
+.acct-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+  transition:all .15s;
+}
+.acct-card:hover{border-color:var(--border2);background:var(--surface2);}
+.acct-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue2),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;flex-shrink:0;
+}
+.acct-email{font-size:13px;font-weight:500;}
+.acct-host{font-size:11px;color:var(--text3);}
+.acct-check{margin-left:auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;transition:all .15s;flex-shrink:0;}
+.acct-card.selected .acct-check{background:var(--blue);border-color:var(--blue);color:#fff;}
+.acct-card.selected{border-color:var(--blue);background:var(--blue-glow2);}
+
+/* ── Progress section ── */
+.prog-section{margin-top:20px;animation:fadeIn .3s;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.prog-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.ps{background:var(--surface2);border-radius:var(--r-sm);padding:12px;text-align:center;}
+.ps-val{font-family:var(--mono);font-size:17px;font-weight:500;margin-bottom:2px;}
+.ps-label{font-size:10px;color:var(--text3);}
+
+/* ── Chart mini ── */
+.mini-bar{display:flex;align-items:flex-end;gap:3px;height:48px;}
+.mb{border-radius:2px 2px 0 0;background:var(--blue);opacity:.6;flex:1;transition:height .3s;}
+.mb.active{opacity:1;background:var(--blue-light);}
+.mini-bar.empty{align-items:center;justify-content:center;}
+.empty-chart{font-size:11px;color:var(--text3);}
+
+/* ── Donut ── */
+.donut-wrap{display:flex;align-items:center;gap:20px;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;}
+.dl-item{display:flex;align-items:center;gap:7px;font-size:12px;}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* ── Tab nav ── */
+.tab-nav{display:flex;gap:3px;background:var(--surface2);padding:3px;border-radius:var(--r-sm);margin-bottom:18px;}
+.tab-btn{flex:1;padding:8px;border:none;background:none;border-radius:5px;font-family:var(--font);font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .15s;}
+.tab-btn.active{background:var(--surface);color:var(--text);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* ── Multi-account selector ── */
+.ma-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:8px;background:var(--surface2);}
+.ma-num{width:24px;height:24px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text3);flex-shrink:0;}
+.ma-inputs{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+.ma-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:2px 6px;transition:color .15s;}
+.ma-del:hover{color:var(--danger);}
+.btn-add-row{width:100%;padding:10px;background:none;border:1px dashed var(--border2);border-radius:var(--r-sm);font-size:13px;color:var(--text3);cursor:pointer;transition:all .15s;}
+.btn-add-row:hover{border-color:var(--blue);color:var(--blue-light);}
+
+/* ── Cmd preview ── */
+.cmd-box{
+  background:#020406;border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:14px 16px;
+  font-family:var(--mono);font-size:11.5px;
+  line-height:1.8;word-break:break-all;
+}
+.ck{color:#e4895a;}.cf{color:var(--success);}.cv{color:#99b4ff;}
+
+/* ── Settings toggle ── */
+.stg-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);}
+.stg-row:last-child{border-bottom:none;}
+.stg-key{font-size:13px;font-weight:600;}
+.stg-desc{font-size:11px;color:var(--text3);margin-top:1px;}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0;}
+.toggle input{display:none;}
+.toggle-track{width:100%;height:100%;background:var(--surface3);border-radius:99px;cursor:pointer;border:1px solid var(--border2);transition:background .2s;}
+.toggle input:checked+.toggle-track{background:var(--blue);border-color:var(--blue);}
+.toggle-track::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:transform .2s;}
+.toggle input:checked+.toggle-track::after{transform:translateX(18px);}
+
+/* ── Notification ── */
+.notif{
+  position:fixed;bottom:22px;right:22px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--r);padding:12px 18px;
+  font-size:13px;font-weight:500;z-index:9999;
+  display:flex;align-items:center;gap:9px;
+  transform:translateY(70px);opacity:0;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  max-width:300px;
+}
+.notif.show{transform:translateY(0);opacity:1;}
+.notif.ng{border-color:rgba(31,216,126,.25);}
+.notif.nw{border-color:rgba(245,166,35,.25);}
+.notif.nr{border-color:rgba(240,64,64,.25);}
+
+hr.sep{border:none;border-top:1px solid var(--border);margin:18px 0;}
+
+/* Animated counter */
+.counter{transition:color .3s;}
+
+/* ── Responsive ── */
+@media(max-width:1100px){.stats-4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:900px){.server-pair{grid-template-columns:1fr;}.server-arrow{display:none;}}
+@media(max-width:768px){.sidebar{width:180px;}.main{padding:16px;}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  LOGIN                                                     -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-rays"></div>
+  <div class="login-dots"></div>
+  <div class="login-wrap">
+    <div class="login-left">
+      <div>
+        <div class="login-brand">
+          <img class="brand-logo" src="10507049.png" alt="Sync Mail" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div style="display:none;width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#1e78ff,#0a4fd4);align-items:center;justify-content:center;font-family:var(--heading);font-size:24px;font-weight:900;color:#fff;">S</div>
+          <div>
+            <div class="brand-name">SYNC <span>MAIL</span></div>
+            <div class="brand-tagline">Mail Migration Suite</div>
+          </div>
+        </div>
+        <div class="login-hero-title">Enterprise<br><em>Email Migration</em><br>Made Simple</div>
+        <div class="login-hero-sub">Migrate millions of mailboxes across any IMAP server with full control, real-time monitoring, and zero data loss.</div>
+      </div>
+    </div>
+    <div class="login-right">
+      <div></div>
+      <div id="login-box">
+        <h2>Sign In</h2>
+        <p>Access your migration dashboard</p>
+        <div class="fg"><label>Username</label><input type="text" id="lu" autocomplete="username" placeholder="Enter username"></div>
+        <div class="fg"><label>Password</label><input type="password" id="lp" autocomplete="current-password" placeholder="Enter password"></div>
+        <button class="btn-login" onclick="doLogin()">Sign In →</button>
+        <div class="login-hint" id="login-hint" style="display:none;">Invalid username or password</div>
+      </div>
+      <div id="setup-box" style="display:none;">
+        <h2>Set Up Admin</h2>
+        <p>Create the first admin user</p>
+        <div class="fg"><label>Username</label><input type="text" id="su" autocomplete="username" placeholder="admin"></div>
+        <div class="fg"><label>Password</label><input type="password" id="sp" autocomplete="new-password" placeholder="Create a strong password"></div>
+        <div class="fg"><label>Confirm Password</label><input type="password" id="sp2" autocomplete="new-password" placeholder="Repeat password"></div>
+        <button class="btn-login" onclick="createFirstAdmin()">Create Admin →</button>
+        <div class="login-hint" id="setup-hint" style="display:none;">Setup error</div>
+      </div>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!--  APP                                                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="app">
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-brand">
+    <img src="10507049.png" style="width:36px;height:36px;object-fit:contain;flex-shrink:0;" alt="S" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div style="display:none;width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#1e78ff,#0a4fd4);align-items:center;justify-content:center;font-family:var(--heading);font-size:16px;font-weight:900;color:#fff;flex-shrink:0;">S</div>
+    <div>
+      <div class="sb-brand-text">SYNC <span>MAIL</span></div>
+      <div class="sb-brand-sub">Mail Suite</div>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-section-label">Overview</div>
+    <button class="nav-item active" onclick="gotoPage('dashboard',this)"><span class="ni">⊞</span>Dashboard</button>
+    <button class="nav-item" onclick="gotoPage('analytics',this)"><span class="ni">◎</span>Analytics</button>
+
+    <div class="sb-section-label">Migration</div>
+    <button class="nav-item" onclick="gotoPage('migrate',this)"><span class="ni">⇄</span>New Migration</button>
+    <button class="nav-item" onclick="gotoPage('multi',this)"><span class="ni">⊕</span>Multi-Account<span class="nav-badge">New</span></button>
+    <button class="nav-item" onclick="gotoPage('bulk',this)"><span class="ni">≡</span>Bulk Import</button>
+    <button class="nav-item" onclick="gotoPage('jobs',this)"><span class="ni">⏱</span>Jobs<span class="nav-badge" id="sb-running" style="display:none;">0</span></button>
+
+    <div class="sb-section-label">Manage</div>
+    <button class="nav-item" onclick="gotoPage('connections',this)"><span class="ni">⬡</span>Connections</button>
+    <button class="nav-item" onclick="gotoPage('accounts',this)"><span class="ni">◈</span>Accounts</button>
+    <button class="nav-item" onclick="gotoPage('folders',this)"><span class="ni">⊙</span>Folder Maps</button>
+    <button class="nav-item" onclick="gotoPage('settings',this)"><span class="ni">◐</span>Settings</button>
+  </div>
+  <div class="sb-bottom">
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-avatar">?</div>
+      <div><div class="sb-uname" id="sb-uname">—</div><div class="sb-urole" id="sb-urole">—</div></div>
+      <button class="btn-logout" onclick="doLogout()">⏻</button>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ════ DASHBOARD ════ -->
+<div id="page-dashboard" class="page active">
+  <div class="page-hdr">
+    <div><div class="page-title">Dashboard</div><div class="page-sub">Sync Mail — imapsync overview</div></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-outline btn-sm" id="btn-view-analytics" onclick="gotoPage('analytics',document.querySelector('[onclick*=analytics]'))">View Analytics</button>
+      <button class="btn btn-primary btn-sm" id="btn-new-migration" onclick="gotoPage('migrate',document.querySelector('[onclick*=migrate]'))">+ New Migration</button>
+    </div>
+  </div>
+
+  <!-- Top stats -->
+  <div class="stats-4">
+    <div class="stat-card"><div class="stat-label">Total Jobs</div><div class="stat-value stat-blue" id="d-total">0</div><div class="stat-sub">from connected backend</div></div>
+    <div class="stat-card"><div class="stat-label">Running</div><div class="stat-value stat-green" id="d-running">0</div><div class="stat-sub">currently processing</div></div>
+    <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" style="font-size:24px;" id="d-completed">0</div><div class="stat-sub">last 30 days</div></div>
+    <div class="stat-card"><div class="stat-label">Failed</div><div class="stat-value stat-red" id="d-failed">0</div><div class="stat-sub">requires attention</div></div>
+  </div>
+
+  <div class="g2" style="margin-bottom:16px;">
+    <!-- Active jobs -->
+    <div class="card">
+      <div class="card-title"><span>●</span> Live Jobs</div>
+      <table class="tbl">
+        <thead><tr><th>Account</th><th>Progress</th><th>Status</th></tr></thead>
+        <tbody id="dash-live-tbody">
+          <tr><td colspan="3" class="empty-cell">No jobs yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Server health -->
+    <div class="card">
+      <div class="card-title"><span>⬡</span> Server Health</div>
+      <div class="stg-row" style="padding:10px 0;">
+        <div><div class="stg-key">imapsync binary</div><div class="stg-desc">/usr/bin/imapsync v2.314</div></div>
+        <span class="badge badge-green">● Online</span>
+      </div>
+      <div class="stg-row" style="padding:10px 0;">
+        <div><div class="stg-key">Backend API</div><div class="stg-desc">localhost:8080</div></div>
+        <span class="badge badge-green">● Active</span>
+      </div>
+      <div class="stg-row" style="padding:10px 0;">
+        <div><div class="stg-key">Queue Workers</div><div class="stg-desc">3 / 5 slots busy</div></div>
+        <span class="badge badge-blue">● Busy</span>
+      </div>
+      <div class="stg-row" style="padding:10px 0;">
+        <div><div class="stg-key">Disk Space</div><div class="stg-desc">/var/log/imapsync</div></div>
+        <span class="badge badge-gray">4.2 GB free</span>
+      </div>
+      <div class="stg-row" style="padding:10px 0;border-bottom:none;">
+        <div><div class="stg-key">Last Sync Check</div><div class="stg-desc">2 minutes ago</div></div>
+        <span class="badge badge-green">✓ OK</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <!-- Weekly chart -->
+    <div class="card">
+      <div class="card-title"><span>▤</span> Weekly Transfers</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+        <div><div style="font-family:var(--heading);font-size:28px;font-weight:800;color:var(--blue-light);">18,240</div><div style="font-size:11px;color:var(--text3);">emails this week</div></div>
+        <div style="text-align:right;"><div style="font-size:12px;color:var(--success);">↑ 14.2%</div><div style="font-size:11px;color:var(--text3);">vs last week</div></div>
+      </div>
+      <div class="mini-bar" id="weekly-chart"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;">
+        <span style="font-size:10px;color:var(--text3);">Mon</span>
+        <span style="font-size:10px;color:var(--text3);">Tue</span>
+        <span style="font-size:10px;color:var(--text3);">Wed</span>
+        <span style="font-size:10px;color:var(--text3);">Thu</span>
+        <span style="font-size:10px;color:var(--text3);">Fri</span>
+        <span style="font-size:10px;color:var(--text3);">Sat</span>
+        <span style="font-size:10px;color:var(--text3);">Sun</span>
+      </div>
+    </div>
+
+    <!-- Recent activity -->
+    <div class="card">
+      <div class="card-title"><span>⏱</span> Recent Activity</div>
+      <table class="tbl">
+        <thead><tr><th>Account</th><th>Status</th><th>Time</th></tr></thead>
+        <tbody id="dash-activity-tbody">
+          <tr><td colspan="3" class="empty-cell">No activity yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ANALYTICS ════ -->
+<div id="page-analytics" class="page">
+  <div class="page-hdr">
+    <div><div class="page-title">Analytics</div><div class="page-sub">Migration performance and statistics</div></div>
+    <select style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 14px;color:var(--text);font-size:12px;outline:none;cursor:pointer;">
+      <option>Last 30 days</option><option>Last 7 days</option><option>This year</option>
+    </select>
+  </div>
+
+  <div class="stats-4" style="margin-bottom:22px;">
+    <div class="stat-card"><div class="stat-label">Total Jobs</div><div class="stat-value stat-blue" id="a-total-jobs">0</div><div class="stat-sub">from connected backend</div></div>
+    <div class="stat-card"><div class="stat-label">Total Data</div><div class="stat-value stat-blue" id="a-total-data" style="font-size:24px;">0 GB</div><div class="stat-sub" id="a-avg-data">avg 0 MB/account</div></div>
+    <div class="stat-card"><div class="stat-label">Avg Duration</div><div class="stat-value" id="a-avg-duration" style="font-size:24px;">0h 0m</div><div class="stat-sub">per mailbox</div></div>
+    <div class="stat-card"><div class="stat-label">Error Rate</div><div class="stat-value stat-green" id="a-error-rate">0%</div><div class="stat-sub">failed / finished</div></div>
+  </div>
+  
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title"><span>▤</span> Monthly Volume (emails)</div>
+      <div class="mini-bar" id="monthly-chart" style="height:80px;"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;">
+        <span style="font-size:10px;color:var(--text3);">Jan</span>
+        <span style="font-size:10px;color:var(--text3);">Feb</span>
+        <span style="font-size:10px;color:var(--text3);">Mar</span>
+        <span style="font-size:10px;color:var(--text3);">Apr</span>
+        <span style="font-size:10px;color:var(--text3);">May</span>
+        <span style="font-size:10px;color:var(--text3);">Jun</span>
+        <span style="font-size:10px;color:var(--text3);">Jul</span>
+        <span style="font-size:10px;color:var(--text3);">Aug</span>
+        <span style="font-size:10px;color:var(--text3);">Sep</span>
+        <span style="font-size:10px;color:var(--text3);">Oct</span>
+        <span style="font-size:10px;color:var(--text3);">Nov</span>
+        <span style="font-size:10px;color:var(--text3);">Dec</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>◎</span> Status Breakdown</div>
+      <div class="donut-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="42" fill="none" stroke="var(--surface3)" stroke-width="14"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="#1e78ff" stroke-width="14" stroke-dasharray="226 37" stroke-dashoffset="-6" stroke-linecap="round"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="#f5a623" stroke-width="14" stroke-dasharray="22 241" stroke-dashoffset="-238" stroke-linecap="round"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="#f04040" stroke-width="14" stroke-dasharray="5 258" stroke-dashoffset="-216" stroke-linecap="round"/>
+          <text id="donut-total" x="55" y="51" text-anchor="middle" fill="var(--text)" font-family="'Barlow Condensed'" font-size="18" font-weight="800">0</text>
+          <text x="55" y="64" text-anchor="middle" fill="var(--text3)" font-family="Barlow" font-size="10">total</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="dl-item"><div class="dl-dot" style="background:var(--blue)"></div>Completed — 0 (0%)</div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--warning)"></div>Paused — 0 (0%)</div>
+          <div class="dl-item"><div class="dl-dot" style="background:var(--danger)"></div>Failed — 0 (0%)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>≡</span> Top Migrations by Volume</div>
+    <table class="tbl">
+      <thead><tr><th>Source</th><th>Destination</th><th>Emails</th><th>Size</th><th>Duration</th><th>Status</th></tr></thead>
+      <tbody id="top-migs-tbody">
+        <tr><td colspan="6" class="empty-cell">No migrations yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════ NEW MIGRATION ════ -->
+<div id="page-migrate" class="page">
+  <div class="page-hdr">
+    <div><div class="page-title">New Migration</div><div class="page-sub">Single account IMAP migration</div></div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('m','basic',this)">Basic Setup</button>
+    <button class="tab-btn" onclick="switchTab('m','advanced',this)">Advanced</button>
+    <button class="tab-btn" onclick="switchTab('m','preview',this)">Command</button>
+  </div>
+
+  <div id="m-basic" class="tab-pane active">
+    <div class="server-pair" style="margin-bottom:16px;">
+      <div class="server-box src">
+        <div class="server-label src-l"><span class="sdot"></span>Source — host1</div>
+        <div class="form-grid">
+          <div class="ig"><label>Hostname / IP</label><input type="text" id="h1h" placeholder="imap.source.com" oninput="buildCmd()"></div>
+          <div class="ig"><label>Port</label><input type="number" id="h1p" value="993" oninput="buildCmd()"></div>
+        </div>
+        <div class="ig" style="margin-bottom:10px;"><label>Email / Username</label><input type="text" id="h1u" placeholder="user@source.com" oninput="buildCmd()"></div>
+        <div class="ig" style="margin-bottom:10px;"><label>Password</label><input type="password" id="h1pw" placeholder="••••••••" oninput="buildCmd()"></div>
+        <div class="ig" id="h1oauth-wrap" style="margin-bottom:10px;display:none;"><label>OAuth2 Access Token (XOAUTH2)</label><input type="password" id="h1token" placeholder="access token (or server file path)" oninput="buildCmd()"></div>
+        <div class="form-grid">
+          <div class="ig"><label>Encryption</label><select id="h1ssl" onchange="buildCmd()"><option value="ssl">SSL/TLS</option><option value="tls">STARTTLS</option><option value="none">None</option></select></div>
+          <div class="ig"><label>Auth Method</label><select id="h1auth" onchange="buildCmd();updateAuthUI()"><option>LOGIN</option><option>PLAIN</option><option>CRAM-MD5</option><option>XOAUTH2</option></select></div>
+        </div>
+      </div>
+      <div class="server-arrow">⇄</div>
+      <div class="server-box dst">
+        <div class="server-label dst-l"><span class="sdot"></span>Destination — host2</div>
+        <div class="form-grid">
+          <div class="ig"><label>Hostname / IP</label><input type="text" id="h2h" placeholder="imap.dest.com" oninput="buildCmd()"></div>
+          <div class="ig"><label>Port</label><input type="number" id="h2p" value="993" oninput="buildCmd()"></div>
+        </div>
+        <div class="ig" style="margin-bottom:10px;"><label>Email / Username</label><input type="text" id="h2u" placeholder="user@dest.com" oninput="buildCmd()"></div>
+        <div class="ig" style="margin-bottom:10px;"><label>Password</label><input type="password" id="h2pw" placeholder="••••••••" oninput="buildCmd()"></div>
+        <div class="ig" id="h2oauth-wrap" style="margin-bottom:10px;display:none;"><label>OAuth2 Access Token (XOAUTH2)</label><input type="password" id="h2token" placeholder="access token (or server file path)" oninput="buildCmd()"></div>
+        <div class="form-grid">
+          <div class="ig"><label>Encryption</label><select id="h2ssl" onchange="buildCmd()"><option value="ssl">SSL/TLS</option><option value="tls">STARTTLS</option><option value="none">None</option></select></div>
+          <div class="ig"><label>Auth Method</label><select id="h2auth" onchange="buildCmd();updateAuthUI()"><option>LOGIN</option><option>PLAIN</option><option>CRAM-MD5</option><option>XOAUTH2</option></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>⚙</span> Sync Options</div>
+      <div class="chips" id="chips-basic">
+        <div class="chip" onclick="toggleChip(this,'dry')"><div class="chip-box">✓</div><div><div>Dry Run</div><div style="font-size:10px;color:var(--text3);">No transfers</div></div></div>
+        <div class="chip" id="chip-justlogin" onclick="toggleChip(this,'justlogin')"><div class="chip-box">✓</div><div><div>Check Credentials</div><div style="font-size:10px;color:var(--text3);">--justlogin</div></div></div>
+        <div class="chip" id="chip-justfoldersizes" onclick="toggleChip(this,'justfoldersizes')"><div class="chip-box">✓</div><div><div>Folder Sizes</div><div style="font-size:10px;color:var(--text3);">--justfoldersizes</div></div></div>
+        <div class="chip" id="chip-justfolders" onclick="toggleChip(this,'justfolders')"><div class="chip-box">✓</div><div><div>Create Folders</div><div style="font-size:10px;color:var(--text3);">--justfolders</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'verbose')"><div class="chip-box">✓</div><div><div>Verbose</div><div style="font-size:10px;color:var(--text3);">--debug</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'delete2')"><div class="chip-box">✓</div><div><div>Strict Sync</div><div style="font-size:10px;color:var(--text3);">--delete2</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'delete1')"><div class="chip-box">✓</div><div><div>Delete Source</div><div style="font-size:10px;color:var(--text3);">After transfer</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'useuid')"><div class="chip-box">✓</div><div><div>Use UID</div><div style="font-size:10px;color:var(--text3);">Faster sync</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'fast')"><div class="chip-box">✓</div><div><div>Fast Mode</div><div style="font-size:10px;color:var(--text3);">--fast</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'subscribed')"><div class="chip-box">✓</div><div><div>Subscribed Only</div><div style="font-size:10px;color:var(--text3);">--subscribed</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'noauthmd5')"><div class="chip-box">✓</div><div><div>No Auth MD5</div><div style="font-size:10px;color:var(--text3);">--noauthmd5</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'gmail1')"><div class="chip-box">✓</div><div><div>Gmail Source</div><div style="font-size:10px;color:var(--text3);">--gmail1</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'gmail2')"><div class="chip-box">✓</div><div><div>Gmail Dest</div><div style="font-size:10px;color:var(--text3);">--gmail2</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'office1')"><div class="chip-box">✓</div><div><div>O365 Source</div><div style="font-size:10px;color:var(--text3);">--office365_1</div></div></div>
+        <div class="chip" onclick="toggleChip(this,'office2')"><div class="chip-box">✓</div><div><div>O365 Dest</div><div style="font-size:10px;color:var(--text3);">--office365_2</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="m-advanced" class="tab-pane">
+    <div class="g2" style="margin-bottom:14px;">
+      <div class="card">
+        <div class="card-title"><span>📁</span> Folder Filters</div>
+        <div class="ig" style="margin-bottom:10px;"><label>Only Folder (--folder)</label><input type="text" id="adv-folder" placeholder="e.g. INBOX.Archive" oninput="buildCmd()"></div>
+        <div class="ig"><label>Skip Folder (--skipfolder)</label><input type="text" id="adv-skip" placeholder="e.g. Trash" oninput="buildCmd()"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📅</span> Date / Size Limits</div>
+        <div class="form-grid">
+          <div class="ig"><label>Max Age (days)</label><input type="number" id="adv-maxage" placeholder="365" oninput="buildCmd()"></div>
+          <div class="ig"><label>Min Age (days)</label><input type="number" id="adv-minage" placeholder="30" oninput="buildCmd()"></div>
+        </div>
+        <div class="form-grid">
+          <div class="ig"><label>Max Size (bytes)</label><input type="number" id="adv-maxsize" placeholder="10485760" oninput="buildCmd()"></div>
+          <div class="ig"><label>Min Size (bytes)</label><input type="number" id="adv-minsize" placeholder="1024" oninput="buildCmd()"></div>
+        </div>
+      </div>
+    </div>
+      <div class="card">
+        <div class="card-title"><span>👤</span> Admin / Proxy Auth</div>
+      <div class="form-grid">
+        <div class="ig"><label>Admin User host1 (--authuser1)</label><input type="text" id="adv-au1" placeholder="admin@source.com" oninput="buildCmd()"></div>
+        <div class="ig"><label>Admin User host2 (--authuser2)</label><input type="text" id="adv-au2" placeholder="admin@dest.com" oninput="buildCmd()"></div>
+      </div>
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="ig"><label><input type="checkbox" id="adv-proxy1" onchange="buildCmd()"> Proxy Auth host1 (--proxyauth1)</label></div>
+        <div class="ig"><label><input type="checkbox" id="adv-proxy2" onchange="buildCmd()"> Proxy Auth host2 (--proxyauth2)</label></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-title"><span>🧩</span> Extra Options (Advanced)</div>
+      <div class="ig" style="margin-bottom:0;">
+        <label>Additional imapsync options (safe allowlist)</label>
+        <textarea id="adv-extra" placeholder="Example: --automap --exclude &quot;Trash|Spam&quot; --useheader Message-Id" oninput="buildCmd()" style="width:100%;min-height:78px;background:var(--surface3);border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;"></textarea>
+        <div style="margin-top:8px;font-size:12px;color:var(--text3);line-height:1.35;">
+          Blocks dangerous options (commands/files). If a needed option is rejected, tell us and we can add it safely.
+        </div>
+      </div>
+    </div>
+    <div class="card" id="oauthdirect-card" style="margin-top:14px;display:none;">
+      <div class="card-title"><span>🔐</span> XOAUTH2 Direct (Advanced)</div>
+      <div class="form-grid">
+        <div class="ig"><label>OAuth Direct host1 (--oauthdirect1)</label><input type="password" id="h1direct" placeholder="XOAUTH2 direct string" oninput="buildCmd()"></div>
+        <div class="ig"><label>OAuth Direct host2 (--oauthdirect2)</label><input type="password" id="h2direct" placeholder="XOAUTH2 direct string" oninput="buildCmd()"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="m-preview" class="tab-pane">
+    <div class="card">
+      <div class="card-title"><span>⬡</span> Generated Command</div>
+      <div class="cmd-box" id="cmd-out"><span class="ck">imapsync</span> <span style="color:var(--text3)"># fill the form to generate</span></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-outline btn-sm" onclick="copyCmd()">Copy</button>
+        <button class="btn btn-outline btn-sm" onclick="dlCmd()">Download .sh</button>
+      </div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div style="display:flex;gap:10px;align-items:center;">
+    <button class="btn btn-primary" onclick="startSync(false)">▶ Start Migration</button>
+    <button class="btn btn-outline" onclick="startSync(true)">🔍 Dry Run</button>
+    <button class="btn btn-danger-outline" id="btn-stop" style="display:none;" onclick="stopSync()">⏹ Stop</button>
+  </div>
+
+  <div id="prog-wrap" style="display:none;" class="prog-section">
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title"><span>◎</span> Progress — <span id="prog-lbl">Connecting…</span><span style="margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--blue-light);" id="prog-pct">0%</span></div>
+      <div class="prog-track prog-lg" style="margin-bottom:16px;"><div class="prog-fill" id="prog-bar" style="width:0%"></div></div>
+      <div class="prog-stats-row">
+        <div class="ps"><div class="ps-val" id="s-trans" style="color:var(--success)">0</div><div class="ps-label">Transferred</div></div>
+        <div class="ps"><div class="ps-val" id="s-skip" style="color:var(--text2)">0</div><div class="ps-label">Skipped</div></div>
+        <div class="ps"><div class="ps-val" id="s-err" style="color:var(--danger)">0</div><div class="ps-label">Errors</div></div>
+        <div class="ps"><div class="ps-val" id="s-size" style="color:var(--blue-light)">0 MB</div><div class="ps-label">Data Moved</div></div>
+      </div>
+      <div class="card-title" style="margin-bottom:8px;"><span>📝</span> Live Log</div>
+      <div class="terminal" id="term"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MULTI-ACCOUNT MIGRATION ════ -->
+<div id="page-multi" class="page">
+  <div class="page-hdr">
+    <div><div class="page-title">Multi-Account Migration</div><div class="page-sub">Migrate multiple accounts in one batch — select source/dest server and queue all accounts</div></div>
+  </div>
+
+  <!-- Step 1: Server config -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-title"><span>1</span> Configure Servers (shared for all accounts)</div>
+    <div class="g2">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--warning);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;">▲ Source Server</div>
+        <div class="form-grid"><div class="ig"><label>Host</label><input type="text" id="ms-h1" placeholder="imap.source.com" oninput="updateMultiAuthUI()"></div><div class="ig"><label>Port</label><input type="number" id="ms-p1" value="993"></div></div>
+        <div class="form-grid"><div class="ig"><label>Encryption</label><select id="ms-ssl1"><option>SSL/TLS</option><option>STARTTLS</option><option>None</option></select></div><div class="ig"><label>Auth</label><select id="ms-auth1" onchange="updateMultiAuthUI()"><option>LOGIN</option><option>PLAIN</option><option>CRAM-MD5</option><option>XOAUTH2</option></select></div></div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:var(--success);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;">▼ Destination Server</div>
+        <div class="form-grid"><div class="ig"><label>Host</label><input type="text" id="ms-h2" placeholder="imap.dest.com" oninput="updateMultiAuthUI()"></div><div class="ig"><label>Port</label><input type="number" id="ms-p2" value="993"></div></div>
+        <div class="form-grid"><div class="ig"><label>Encryption</label><select id="ms-ssl2"><option>SSL/TLS</option><option>STARTTLS</option><option>None</option></select></div><div class="ig"><label>Auth</label><select id="ms-auth2" onchange="updateMultiAuthUI()"><option>LOGIN</option><option>PLAIN</option><option>CRAM-MD5</option><option>XOAUTH2</option></select></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Accounts -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-title" style="justify-content:space-between;"><div><span>2</span> Account List</div><button class="btn btn-outline btn-sm" onclick="addMaRow()">+ Add Account</button></div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 2fr 1fr 32px;gap:8px;padding:6px 10px;margin-bottom:6px;">
+      <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;">Source Email</div>
+      <div id="ms-lbl-s1" style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;">Source Pass</div>
+      <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;">Dest Email</div>
+      <div id="ms-lbl-s2" style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;">Dest Pass</div>
+      <div></div>
+    </div>
+    <div id="ma-rows">
+      <div class="ma-row">
+        <div class="ma-inputs" style="grid-template-columns:2fr 1fr 2fr 1fr;">
+          <input class="ig" style="background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;" type="text" placeholder="user1@source.com">
+          <input class="ig" style="background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;" type="password" placeholder="••••••">
+          <input class="ig" style="background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;" type="text" placeholder="user1@dest.com">
+          <input class="ig" style="background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;" type="password" placeholder="••••••">
+        </div>
+        <button class="ma-del" onclick="this.closest('.ma-row').remove()">×</button>
+      </div>
+      <div class="ma-row">
+        <div class="ma-inputs" style="grid-template-columns:2fr 1fr 2fr 1fr;">
+          <input class="ig" style="background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;" type="text" placeholder="user2@source.com">
+          <input class="ig" style="background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;" type="password" placeholder="••••••">
+          <input class="ig" style="background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;" type="text" placeholder="user2@dest.com">
+          <input class="ig" style="background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;" type="password" placeholder="••••••">
+        </div>
+        <button class="ma-del" onclick="this.closest('.ma-row').remove()">×</button>
+      </div>
+    </div>
+    <button class="btn-add-row" onclick="addMaRow()">+ Add another account</button>
+  </div>
+
+  <!-- Step 3: Options -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-title"><span>3</span> Batch Options</div>
+    <div class="form-grid">
+      <div class="ig"><label>Concurrent Workers</label><select id="ms-workers"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></div>
+      <div class="ig"><label>Retry on Failure</label><select id="ms-retry"><option value="0">No retry</option><option value="3" selected>3 times</option><option value="5">5 times</option></select></div>
+      <div class="ig"><label>Delay between jobs (sec)</label><input id="ms-delay" type="number" value="5"></div>
+      <div class="ig"><label>Notify on complete</label><input id="ms-notify" type="email" placeholder="admin@domain.com"></div>
+    </div>
+    <div class="chips">
+      <div class="chip on" onclick="toggleChip(this,'useuid2')"><div class="chip-box" style="background:var(--blue);border-color:var(--blue);color:#fff;">✓</div><div>Use UID</div></div>
+      <div class="chip" onclick="toggleChip(this,'dry2')"><div class="chip-box">✓</div><div>Dry Run All</div></div>
+      <div class="chip" onclick="toggleChip(this,'fast2')"><div class="chip-box">✓</div><div>Fast Mode</div></div>
+      <div class="chip" onclick="toggleChip(this,'ssl-both')"><div class="chip-box">✓</div><div>Force SSL Both</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;">
+    <button class="btn btn-primary" onclick="startMultiBatch(false)">▶ Start Batch Migration</button>
+    <button class="btn btn-outline" onclick="startMultiBatch(true)">🔍 Dry Run All</button>
+    <button class="btn btn-outline" onclick="dlCsv()">⬇ Download as CSV</button>
+  </div>
+</div>
+
+<!-- ════ BULK CSV ════ -->
+<div id="page-bulk" class="page">
+  <div class="page-hdr">
+    <div><div class="page-title">Bulk Import</div><div class="page-sub">Upload a CSV to queue hundreds of migrations instantly</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title"><span>📄</span> CSV Format</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Each row = one migration. Semicolon-separated.</p>
+      <div class="cmd-box">user1@old.com;pass1;imap.old.com;user1@new.com;pass2;imap.new.com<br>user2@old.com;pass3;imap.old.com;user2@new.com;pass4;imap.new.com<br>user3@old.com;pass5;imap.old.com;user3@new.com;pass6;imap.new.com</div>
+      <div style="margin-top:12px;"><button class="btn btn-outline btn-sm" onclick="showNotif('Template downloaded!','success')">⬇ Download Template</button></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>⬡</span> Batch Settings</div>
+      <div class="ig" style="margin-bottom:10px;"><label>Concurrent Workers</label><select><option>1</option><option>3</option><option selected>5</option><option>10</option></select></div>
+      <div class="ig" style="margin-bottom:10px;"><label>Retry on Failure</label><select><option>No retry</option><option selected>3 times</option><option>5 times</option></select></div>
+      <div class="ig"><label>Notification Email</label><input type="email" placeholder="admin@domain.com"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title"><span>⬆</span> Upload CSV File</div>
+    <input id="bulk-file" type="file" accept=".csv,.txt" style="display:none;" onchange="bulkFileSelected(this.files)">
+    <div class="dropzone" onclick="document.getElementById('bulk-file').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');bulkFileSelected(event.dataTransfer.files)">
+      <div style="font-size:40px;margin-bottom:12px;">📁</div>
+      <div style="font-size:15px;font-weight:600;margin-bottom:6px;">Drop CSV here or click to browse</div>
+      <div style="font-size:12px;color:var(--text3);">Supports .csv and .txt files</div>
+      <div id="bulk-file-status" style="margin-top:10px;font-size:12px;color:var(--text2);">No file selected</div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="queueBulkMigration()">▶ Start Bulk Migration</button>
+</div>
+
+<!-- ════ JOBS ════ -->
+<div id="page-jobs" class="page">
+  <div class="page-hdr">
+    <div><div class="page-title">Jobs</div><div class="page-sub">All migration jobs history</div></div>
+    <div style="display:flex;gap:8px;">
+      <input type="text" placeholder="Search…" style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 14px;color:var(--text);font-size:12px;outline:none;">
+      <select style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-sm);padding:8px 14px;color:var(--text);font-size:12px;outline:none;cursor:pointer;"><option>All Status</option><option>Running</option><option>Completed</option><option>Failed</option></select>
+    </div>
+  </div>
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Source</th><th>Destination</th><th>Status</th><th>Msgs</th><th>Size</th><th>Started</th><th>Actions</th></tr></thead>
+      <tbody id="jobs-tbody">
+        <tr><td colspan="8" class="empty-cell">No jobs yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════ CONNECTIONS ════ -->
+<div id="page-connections" class="page">
+  <div class="page-hdr">
+    <div><div class="page-title">Connections</div><div class="page-sub">Saved IMAP server connections</div></div>
+    <button class="btn btn-primary btn-sm" onclick="showAddConn()">+ Add Connection</button>
+  </div>
+
+  <!-- Add form -->
+  <div class="card" id="add-conn-form" style="display:none;margin-bottom:16px;border-color:var(--border3);">
+    <div class="card-title"><span>+</span> New Connection</div>
+    <div class="form-grid-3">
+      <div class="ig"><label>Connection Name</label><input type="text" id="conn-name" placeholder="e.g. Old Office 365"></div>
+      <div class="ig"><label>Hostname</label><input type="text" id="conn-host" placeholder="imap.server.com"></div>
+      <div class="ig"><label>Port</label><input type="number" id="conn-port" value="993"></div>
+    </div>
+    <div class="form-grid">
+      <div class="ig"><label>Encryption</label><select id="conn-enc"><option>SSL/TLS</option><option>STARTTLS</option><option>None</option></select></div>
+      <div class="ig"><label>Auth Method</label><select><option>LOGIN</option><option>PLAIN</option><option>CRAM-MD5</option><option>XOAUTH2</option></select></div>
+    </div>
+    <div class="form-grid">
+      <div class="ig"><label>Test Username</label><input type="text" placeholder="testuser@domain.com"></div>
+      <div class="ig"><label>Test Password</label><input type="password" placeholder="for connectivity test only"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-primary btn-sm" onclick="saveConn()">Save Connection</button>
+      <button class="btn btn-outline btn-sm" onclick="showNotif('Connecting to server…','success')">Test Connection</button>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('add-conn-form').style.display='none'">Cancel</button>
+    </div>
+  </div>
+
+  <div id="conn-list" style="display:flex;flex-direction:column;gap:10px;">
+    <div class="empty-list">No connections yet</div>
+  </div>
+</div>
+
+<!-- ════ ACCOUNTS ════ -->
+<div id="page-accounts" class="page">
+  <div class="page-hdr">
+    <div><div class="page-title">Email Accounts</div><div class="page-sub">Manage saved email accounts for migrations</div></div>
+    <button class="btn btn-primary btn-sm" onclick="showAddAcct()">+ Add Account</button>
+  </div>
+
+  <!-- Add Account form -->
+  <div class="card" id="add-acct-form" style="display:none;margin-bottom:16px;border-color:var(--border3);">
+    <div class="card-title"><span>+</span> New Email Account</div>
+    <div class="form-grid">
+      <div class="ig"><label>Email Address</label><input type="email" id="acct-email" placeholder="user@domain.com"></div>
+      <div class="ig"><label>Display Name</label><input type="text" placeholder="John Smith (optional)"></div>
+    </div>
+    <div class="form-grid">
+      <div class="ig"><label>Password</label><input type="password" placeholder="IMAP password"></div>
+      <div class="ig"><label>IMAP Server</label><select id="acct-conn"><option>— Select Connection —</option><option>Office 365 Source</option><option>Legacy Dovecot</option><option>Google Workspace</option></select></div>
+    </div>
+    <div class="ig" style="margin-bottom:12px;"><label>Tags (comma separated)</label><input type="text" placeholder="e.g. staff, migrated, hr-dept"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary btn-sm" onclick="saveAcct()">Save Account</button>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('add-acct-form').style.display='none'">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Select all bar -->
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+    <button class="btn btn-outline btn-sm" onclick="selectAllAccts()">Select All</button>
+    <button class="btn btn-outline btn-sm" onclick="clearSelAccts()">Clear</button>
+    <span id="acct-sel-label" style="font-size:12px;color:var(--text3);">0 selected</span>
+    <div style="margin-left:auto;display:flex;gap:8px;">
+      <button class="btn btn-primary btn-sm" onclick="migrateSelected()">▶ Migrate Selected</button>
+      <button class="btn btn-outline btn-sm" onclick="showNotif('Exported selected accounts','success')">Export</button>
+    </div>
+  </div>
+
+  <div id="acct-list" style="display:flex;flex-direction:column;gap:8px;">
+    <div class="empty-list">No accounts yet</div>
+  </div>
+</div>
+
+<!-- ════ FOLDER MAPS ════ -->
+<div id="page-folders" class="page">
+  <div class="page-hdr">
+    <div><div class="page-title">Folder Mapping</div><div class="page-sub">Rename folders during migration (--regexfolder)</div></div>
+    <button class="btn btn-outline btn-sm" onclick="addFolderRow()">+ Add Rule</button>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>📂</span> Rename Rules</div>
+    <div style="display:grid;grid-template-columns:1fr 24px 1fr 36px;gap:8px;padding:6px 0 10px;border-bottom:1px solid var(--border);margin-bottom:10px;">
+      <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;">Source Folder</div>
+      <div></div>
+      <div style="font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;">Destination Folder</div>
+      <div></div>
+    </div>
+    <div id="folder-rules">
+      <div style="display:grid;grid-template-columns:1fr 24px 1fr 36px;gap:8px;margin-bottom:8px;align-items:center;">
+        <div class="ig" style="margin:0;"><input type="text" placeholder="Sent Items"></div>
+        <div style="text-align:center;color:var(--text3);">→</div>
+        <div class="ig" style="margin:0;"><input type="text" placeholder="Sent"></div>
+        <button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;transition:color .15s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text3)'" onclick="this.closest('div[style*=grid]').remove()">×</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 24px 1fr 36px;gap:8px;margin-bottom:8px;align-items:center;">
+        <div class="ig" style="margin:0;"><input type="text" placeholder="Deleted Items"></div>
+        <div style="text-align:center;color:var(--text3);">→</div>
+        <div class="ig" style="margin:0;"><input type="text" placeholder="Trash"></div>
+        <button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;transition:color .15s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text3)'" onclick="this.closest('div[style*=grid]').remove()">×</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 24px 1fr 36px;gap:8px;margin-bottom:8px;align-items:center;">
+        <div class="ig" style="margin:0;"><input type="text" placeholder="Junk E-Mail"></div>
+        <div style="text-align:center;color:var(--text3);">→</div>
+        <div class="ig" style="margin:0;"><input type="text" placeholder="Spam"></div>
+        <button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;transition:color .15s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text3)'" onclick="this.closest('div[style*=grid]').remove()">×</button>
+      </div>
+    </div>
+    <button class="btn-add-row" onclick="addFolderRow()" style="margin-top:4px;">+ Add mapping rule</button>
+    <hr class="sep">
+    <button class="btn btn-primary" onclick="showNotif('Folder rules saved!','success')">Save Rules</button>
+  </div>
+</div>
+
+<!-- ════ SETTINGS ════ -->
+<div id="page-settings" class="page">
+  <div class="page-hdr"><div><div class="page-title">Settings</div><div class="page-sub">Global imapsync configuration</div></div></div>
+  <div class="g2" style="margin-bottom:16px;">
+    <div class="card">
+      <div class="card-title"><span>⬡</span> Backend</div>
+      <div class="stg-row"><div><div class="stg-key">imapsync binary</div><div class="stg-desc">/usr/bin/imapsync</div></div><input type="text" value="/usr/bin/imapsync" style="background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:7px 10px;color:var(--text);font-size:12px;outline:none;width:200px;"></div>
+      <div class="stg-row"><div><div class="stg-key">Log directory</div><div class="stg-desc">imapsync log output</div></div><input type="text" value="/var/log/imapsync" style="background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:7px 10px;color:var(--text);font-size:12px;outline:none;width:200px;"></div>
+      <div class="stg-row"><div><div class="stg-key">API Base URL</div><div class="stg-desc">Where the backend runs (nginx)</div></div><input type="text" id="api-base" placeholder="https://your-host" style="background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:7px 10px;color:var(--text);font-size:12px;outline:none;width:200px;"></div>
+      <div class="stg-row"><div><div class="stg-key">API Token</div><div class="stg-desc">Bearer token for /api/*</div></div><input type="password" id="api-token" placeholder="Set IMAPSYNC_UI_TOKEN" style="background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:7px 10px;color:var(--text);font-size:12px;outline:none;width:200px;"></div>
+      <div class="stg-row" style="border-bottom:none;"><div><div class="stg-key">Backend status</div><div class="stg-desc" id="api-status">Not checked</div></div><button class="btn btn-outline btn-sm" onclick="checkBackend()">Test</button></div>
+      <div class="stg-row" style="border-bottom:none;"><div><div class="stg-key">Max Workers</div><div class="stg-desc">Parallel migration jobs</div></div><select disabled style="opacity:.7;background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:7px 10px;color:var(--text);font-size:12px;outline:none;cursor:not-allowed;"><option selected>Configured on server</option></select></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🔒</span> Security</div>
+      <div class="stg-row"><div><div class="stg-key">Force TLS by default</div><div class="stg-desc">--tls1 --tls2 on all jobs</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div>
+      <div class="stg-row"><div><div class="stg-key">Require login for API</div><div class="stg-desc">Protect backend with auth</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div>
+      <div class="stg-row" style="border-bottom:none;"><div><div class="stg-key">Store passwords plain</div><div class="stg-desc">Warning: use passfiles instead</div></div><label class="toggle"><input type="checkbox"><div class="toggle-track"></div></label></div>
+    </div>
+    <div class="card" id="change-password-card">
+      <div class="card-title"><span>🔑</span> Change Password</div>
+      <div class="ig" style="margin-bottom:10px;" id="current-password-wrap"><label>Current Password</label><input type="password" id="current-password" placeholder="••••••••"></div>
+      <div class="ig" style="margin-bottom:10px;"><label>New Password</label><input type="password" id="new-password" placeholder="••••••••"></div>
+      <div class="ig" style="margin-bottom:12px;"><label>Confirm New Password</label><input type="password" id="confirm-new-password" placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-sm" onclick="changePassword()" id="change-password-btn">Change Password</button>
+      <div id="change-password-note" style="margin-top:10px;font-size:11px;color:var(--text3);display:none;">
+        Note: On production, login is handled by the browser's server prompt (Basic Auth). After changing your password, refresh and re-enter credentials.
+      </div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><span>⚙</span> Defaults</div>
+      <div class="stg-row"><div><div class="stg-key">Dry run by default</div></div><label class="toggle"><input type="checkbox"><div class="toggle-track"></div></label></div>
+      <div class="stg-row"><div><div class="stg-key">Enable --useuid</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div>
+      <div class="stg-row" style="border-bottom:none;"><div><div class="stg-key">Auto-retry on error</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div>
+    </div>
+    <div class="card" id="users-card" style="display:none;">
+      <div class="card-title"><span>👤</span> Users</div>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <div class="ig"><label>Username</label><input type="text" id="nu-name" placeholder="e.g. ops"></div>
+        <div class="ig"><label>Role</label><select id="nu-role"><option value="viewer">Viewer</option><option value="operator">Operator</option><option value="admin">Admin</option></select></div>
+      </div>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div class="ig"><label>Temporary Password</label><input type="password" id="nu-pass" placeholder="min 8 characters"></div>
+        <div class="ig"><label>&nbsp;</label><button class="btn btn-primary btn-sm" style="width:100%;" onclick="createUser()">Create User</button></div>
+      </div>
+      <table class="tbl" id="users-table">
+        <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="users-tbody"><tr><td colspan="4" class="empty-cell">No users</td></tr></tbody>
+      </table>
+      <div id="users-note" style="margin-top:10px;font-size:11px;color:var(--text3);">Note: users are stored in this browser (localStorage). For real production, move auth to the backend.</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📧</span> Notifications</div>
+      <div class="stg-row"><div><div class="stg-key">Email on complete</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div>
+      <div class="stg-row"><div><div class="stg-key">Email on failure</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-track"></div></label></div>
+      <div class="stg-row" style="border-bottom:none;"><div><div class="stg-key">Notification email</div></div><input type="email" placeholder="admin@domain.com" style="background:var(--surface2);border:1px solid var(--border2);border-radius:5px;padding:7px 10px;color:var(--text);font-size:12px;outline:none;width:210px;"></div>
+    </div>
+  </div>
+  <div style="margin-top:16px;"><button class="btn btn-primary" onclick="showNotif('Settings saved!','success')">Save Settings</button></div>
+</div>
+
+</main>
+</div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="notif" class="notif"><span id="notif-icon">✓</span><span id="notif-msg">Done</span></div>
+
+<script>
+// ── AUTH ──────────────────────────────────────────────
+const DEMO_MODE=new URLSearchParams(location.search).get('demo')==='1';
+const LS_USERS='zc_users_v1';
+const LS_SESSION='zc_session_v1';
+const LS_API_BASE='zc_api_base_v1';
+const LS_API_TOKEN='zc_api_token_v1';
+const ROLE_RANK={viewer:1,operator:2,admin:3};
+const ROLE_LABEL={viewer:'Viewer',operator:'Operator',admin:'Admin'};
+let currentUser=null;
+
+function loadUsers(){
+  try{
+    const raw=localStorage.getItem(LS_USERS);
+    const users=raw?JSON.parse(raw):[];
+    return Array.isArray(users)?users:[];
+  }catch{ return []; }
+}
+function saveUsers(users){ localStorage.setItem(LS_USERS,JSON.stringify(users)); }
+function getSession(){ return localStorage.getItem(LS_SESSION)||''; }
+function setSession(username){ localStorage.setItem(LS_SESSION,username); }
+function clearSession(){ localStorage.removeItem(LS_SESSION); }
+
+function getApiBase(){
+  const el=document.getElementById('api-base');
+  const v=(el&&el.value?el.value.trim():'') || localStorage.getItem(LS_API_BASE) || location.origin;
+  return v.replace(/\/+$/,'');
+}
+function getApiToken(){
+  const el=document.getElementById('api-token');
+  const v=(el&&el.value?el.value:'') || localStorage.getItem(LS_API_TOKEN) || '';
+  return v.trim();
+}
+function saveApiSettings(){
+  const base=getApiBase();
+  const tok=getApiToken();
+  localStorage.setItem(LS_API_BASE,base);
+  if(tok) localStorage.setItem(LS_API_TOKEN,tok);
+}
+async function apiFetch(path,opts={}){
+  saveApiSettings();
+  const base=getApiBase();
+  const tok=getApiToken();
+  const headers=Object.assign({'Content-Type':'application/json'},opts.headers||{});
+  if(tok) headers['Authorization']='Bearer '+tok;
+  const res=await fetch(base+path,Object.assign({},opts,{headers,credentials:'include'}));
+  if(!res.ok){
+    const text=await res.text().catch(()=>String(res.status));
+    throw new Error(text || ('HTTP '+res.status));
+  }
+  const ct=res.headers.get('content-type')||'';
+  if(ct.includes('application/json')) return res.json();
+  return res.text();
+}
+async function checkBackend(){
+  const el=document.getElementById('api-status');
+  if(el) el.textContent='Checking…';
+  try{
+    saveApiSettings();
+    const base=getApiBase();
+    const res=await fetch(base+'/api/health',{credentials:'include'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const j=await res.json();
+    if(el) el.textContent='OK ('+(j.imapsync_bin||'imapsync')+')';
+    showNotif('Backend OK','success');
+  }catch(e){
+    if(el) el.textContent='Error';
+    showNotif('Backend error: '+(e&&e.message?e.message:String(e)),'warning');
+  }
+}
+
+async function pwHash(text){
+  const canWebCrypto = !!(globalThis.crypto && crypto.subtle && typeof crypto.subtle.digest === 'function' && globalThis.TextEncoder);
+  if(!canWebCrypto || !globalThis.isSecureContext){
+    // Fallback for non-HTTPS deployments. Not cryptographically secure.
+    // Recommended: enable HTTPS so WebCrypto is available and passwords are not stored in plaintext form.
+    return 'plain:' + String(text);
+  }
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(text)));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function setBadge(id,value){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const n=Number(value)||0;
+  el.textContent=String(n);
+  el.style.display=n>0?'inline-flex':'none';
+}
+function showLoginHint(msg){
+  const el=document.getElementById('login-hint');
+  if(!el)return;
+  el.textContent=msg;
+  el.style.display='block';
+}
+function hideLoginHint(){
+  const el=document.getElementById('login-hint');
+  if(!el)return;
+  el.style.display='none';
+}
+
+function showSetupHint(msg){
+  const el=document.getElementById('setup-hint');
+  if(!el)return;
+  el.textContent=msg;
+  el.style.display='block';
+}
+function hideSetupHint(){
+  const el=document.getElementById('setup-hint');
+  if(!el)return;
+  el.style.display='none';
+}
+
+function setSidebarUser(){
+  const avatar=document.getElementById('sb-avatar');
+  const uname=document.getElementById('sb-uname');
+  const urole=document.getElementById('sb-urole');
+  if(!avatar||!uname||!urole)return;
+  if(!currentUser){avatar.textContent='?';uname.textContent='—';urole.textContent='—';return;}
+  avatar.textContent=(currentUser.username||'?').slice(0,2).toUpperCase();
+  uname.textContent=currentUser.username;
+  urole.textContent=ROLE_LABEL[currentUser.role]||currentUser.role||'—';
+}
+
+function canAccessPage(pageId){
+  if(!currentUser)return false;
+  if(currentUser.role==='admin')return true;
+  if(currentUser.role==='operator')return pageId!=='settings';
+  return ['dashboard','analytics','jobs'].includes(pageId);
+}
+function requireRole(minRole){
+  if(!currentUser){showNotif('Sign in required','warning');return false;}
+  const have=ROLE_RANK[currentUser.role]||0;
+  const need=ROLE_RANK[minRole]||99;
+  if(have<need){showNotif('Access denied','warning');return false;}
+  return true;
+}
+function applyAccess(){
+  setSidebarUser();
+  const pages=['dashboard','analytics','migrate','multi','bulk','jobs','connections','accounts','folders','settings'];
+  pages.forEach(pid=>{
+    const btn=document.querySelector(`.nav-item[onclick*="gotoPage('${pid}'"]`);
+    if(btn) btn.style.display=canAccessPage(pid)?'flex':'none';
+  });
+  const btnA=document.getElementById('btn-view-analytics');
+  if(btnA) btnA.style.display=canAccessPage('analytics')?'inline-flex':'none';
+  const btnM=document.getElementById('btn-new-migration');
+  if(btnM) btnM.style.display=canAccessPage('migrate')?'inline-flex':'none';
+  const usersCard=document.getElementById('users-card');
+  if(usersCard) usersCard.style.display=(currentUser&&currentUser.role==='admin')?'block':'none';
+  if(usersCard && currentUser && currentUser.role==='admin') renderUsers();
+  const usersNote=document.getElementById('users-note');
+  if(usersNote) usersNote.textContent=DEMO_MODE
+    ? 'Note: users are stored in this browser (localStorage). For real production, move auth to the backend.'
+    : 'Note: users are stored on the server.';
+  const pwCard=document.getElementById('change-password-card');
+  if(pwCard) pwCard.style.display=(currentUser&&currentUser.role==='admin')?'block':'none';
+
+  const active=document.querySelector('.page.active');
+  if(active){
+    const id=active.id.replace('page-','');
+    if(id && !canAccessPage(id)){
+      const dashBtn=document.querySelector(`.nav-item[onclick*="gotoPage('dashboard'"]`);
+      gotoPage('dashboard',dashBtn||null);
+    }
+  }
+}
+
+function showAuthMode(mode){
+  const login=document.getElementById('login-box');
+  const setup=document.getElementById('setup-box');
+  if(!login||!setup)return;
+  if(mode==='setup'){login.style.display='none';setup.style.display='block';}
+  else {login.style.display='block';setup.style.display='none';}
+}
+function enterApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  setBadge('sb-running',0);
+  applyAccess();
+  initCharts();
+  startSummaryPolling();
+  showNotif(DEMO_MODE?'Welcome to Sync Mail!':'Signed in','success');
+}
+
+async function createFirstAdmin(){
+  if(!DEMO_MODE){showSetupHint('Setup is disabled in production');return;}
+  const username=(document.getElementById('su').value.trim()||'admin').toLowerCase();
+  const pw=document.getElementById('sp').value;
+  const pw2=document.getElementById('sp2').value;
+  if(!username){showSetupHint('Username is required');return;}
+  if(!/^[a-z0-9._-]{2,32}$/.test(username)){showSetupHint('Username must be 2–32 chars (a-z, 0-9, . _ -)');return;}
+  if(!pw || pw.length<8){showSetupHint('Password must be at least 8 characters');return;}
+  if(pw!==pw2){showSetupHint('Passwords do not match');return;}
+  hideSetupHint();
+  const users=loadUsers();
+  if(users.length){showAuthMode('login');return;}
+  let hash='';
+  try{
+    hash=await pwHash(pw);
+  }catch(e){
+    showSetupHint('Cannot create user (crypto error). Enable HTTPS and retry.');
+    return;
+  }
+  users.push({username,role:'admin',active:true,passwordHash:hash,createdAt:new Date().toISOString()});
+  saveUsers(users);
+  setSession(username);
+  currentUser={username,role:'admin'};
+  enterApp();
+}
+
+async function doLogin(){
+  if(!DEMO_MODE) return webLogin();
+  const u=document.getElementById('lu').value.trim().toLowerCase();
+  const p=document.getElementById('lp').value;
+  if(!u||!p){showLoginHint('Enter username and password');return;}
+  hideLoginHint();
+  const users=loadUsers();
+  if(!users.length){showAuthMode('setup');return;}
+  const user=users.find(x=>x&&x.username===u&&x.active!==false);
+  if(!user){showLoginHint('Invalid username or password');return;}
+  let hash='';
+  try{
+    hash=await pwHash(p);
+  }catch{
+    showLoginHint('Login failed (crypto error). Enable HTTPS and retry.');
+    return;
+  }
+  if(hash!==user.passwordHash){showLoginHint('Invalid username or password');return;}
+  setSession(user.username);
+  currentUser={username:user.username,role:user.role};
+  enterApp();
+}
+
+async function webLogin(){
+  try{
+    const u=document.getElementById('lu').value.trim().toLowerCase();
+    const p=document.getElementById('lp').value;
+    if(!u||!p){showLoginHint('Enter username and password');return;}
+    hideLoginHint();
+    showLoginHint('Signing in…');
+    const me=await apiFetch('/api/auth/login',{method:'POST',body:JSON.stringify({username:u,password:p}),headers:{'Content-Type':'application/json'}});
+    if(!me || !me.username) throw new Error('Login failed');
+    currentUser={username:String(me.username),role:String(me.role||'viewer')};
+    hideLoginHint();
+    enterApp();
+  }catch(e){
+    showLoginHint('Invalid username or password');
+  }
+}
+
+async function webContinue(){
+  try{
+    showLoginHint('Checking access…');
+    const me=await apiFetch('/api/auth/whoami',{method:'GET',headers:{'Content-Type':'application/json'}});
+    if(!me || !me.username) throw new Error('Not signed in');
+    currentUser={username:String(me.username),role:String(me.role||'viewer')};
+    hideLoginHint();
+    enterApp();
+  }catch(e){
+    showLoginHint('Access denied. Sign in with server credentials (zgadmin) and refresh.');
+  }
+}
+function doLogout(){
+  clearSession();
+  currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('lp').value='';
+  hideLoginHint();
+  applyAccess();
+  if(!DEMO_MODE){
+    apiFetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json'}}).catch(()=>{});
+  }
+}
+const _lu=document.getElementById('lu'); if(_lu) _lu.addEventListener('keydown',e=>{ if(e.key==='Enter')doLogin(); });
+const _lp=document.getElementById('lp'); if(_lp) _lp.addEventListener('keydown',e=>{ if(e.key==='Enter')doLogin(); });
+const _su=document.getElementById('su'); if(_su) _su.addEventListener('keydown',e=>{ if(e.key==='Enter')createFirstAdmin(); });
+const _sp2=document.getElementById('sp2'); if(_sp2) _sp2.addEventListener('keydown',e=>{ if(e.key==='Enter')createFirstAdmin(); });
+
+async function initAuth(){
+  // hydrate backend settings
+  const b=document.getElementById('api-base');
+  if(b && !b.value) b.value=(localStorage.getItem(LS_API_BASE)||location.origin);
+  const t=document.getElementById('api-token');
+  if(t && !t.value) t.value=(localStorage.getItem(LS_API_TOKEN)||'');
+
+  // In production, use backend session login (no browser popup).
+  if(!DEMO_MODE){
+    const apiTok=document.getElementById('api-token');
+    if(apiTok){
+      apiTok.value='';
+      apiTok.disabled=true;
+      const row=apiTok.closest('.stg-row'); if(row) row.style.display='none';
+    }
+    const cpn=document.getElementById('change-password-note'); if(cpn) cpn.style.display='none';
+
+    showAuthMode('login');
+    const lu=document.getElementById('lu'); if(lu){lu.disabled=false; lu.value=lu.value||'zgadmin';}
+    const lp=document.getElementById('lp'); if(lp){lp.disabled=false; lp.placeholder='Password';}
+    hideLoginHint();
+    // If a valid session cookie exists, auto enter without any popup.
+    try{
+      const me=await apiFetch('/api/auth/whoami',{method:'GET',headers:{'Content-Type':'application/json'}});
+      if(me && me.username){
+        currentUser={username:String(me.username),role:String(me.role||'viewer')};
+        enterApp();
+        return;
+      }
+    }catch{}
+    currentUser=null;
+    applyAccess();
+    return;
+  }
+
+  // Demo/local mode: browser-stored users.
+  try{
+    const users=loadUsers();
+    if(!users.length){
+      showAuthMode('setup');
+      return;
+    }
+    showAuthMode('login');
+    const sessionUser=getSession();
+    if(sessionUser){
+      const u=users.find(x=>x&&x.username===sessionUser&&x.active!==false);
+      if(u){
+        currentUser={username:u.username,role:u.role};
+        enterApp();
+        return;
+      }
+      clearSession();
+    }
+    currentUser=null;
+    applyAccess();
+  }catch{
+    currentUser=null;
+    showAuthMode('login');
+  }
+}
+window.addEventListener('DOMContentLoaded',()=>{initAuth().catch(()=>{});});
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));}
+function renderUsers(){
+  if(!currentUser || currentUser.role!=='admin')return;
+  const tbody=document.getElementById('users-tbody');
+  if(!tbody)return;
+
+  if(!DEMO_MODE){
+    renderHttpUsers().catch(e=>showNotif('Users load failed: '+(e&&e.message?e.message:String(e)),'warning'));
+    return;
+  }
+
+  const users=loadUsers();
+  tbody.innerHTML='';
+  if(!users.length){tbody.innerHTML='<tr><td colspan="4" class="empty-cell">No users</td></tr>';return;}
+  const adminCount=users.filter(u=>u&&u.active!==false&&u.role==='admin').length;
+  users.forEach(u=>{
+    if(!u||!u.username)return;
+    if(!/^[a-z0-9._-]{2,32}$/.test(u.username))return;
+    const active=u.active!==false;
+    const isSelf=currentUser && u.username===currentUser.username;
+    const canDisable=!isSelf && (u.role!=='admin' || adminCount>1);
+    const status=active?'Active':'Disabled';
+    const role=ROLE_LABEL[u.role]||u.role||'—';
+    const actions=[
+      isSelf?'<span style="color:var(--text3);font-size:11px;">Current</span>':'',
+      (!isSelf)?`<button class="btn btn-outline btn-sm" onclick="resetUserPw('${u.username}')">Reset</button>`:'',
+      canDisable?`<button class="btn btn-outline btn-sm" onclick="toggleUserActive('${u.username}')">${active?'Disable':'Enable'}</button>`:'',
+      (!isSelf && u.role!=='admin')?`<button class="btn btn-danger-outline btn-sm" onclick="deleteUser('${u.username}')">Delete</button>`:''
+    ].filter(Boolean).join(' ');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:600;">${esc(u.username)}</td><td>${esc(role)}</td><td style="color:${active?'var(--success)':'var(--text3)'};">${esc(status)}</td><td style="white-space:nowrap;">${actions||'—'}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function createUser(){
+  if(!requireRole('admin'))return;
+  if(!DEMO_MODE){
+    return createHttpUser();
+  }
+  const username=document.getElementById('nu-name').value.trim().toLowerCase();
+  const role=document.getElementById('nu-role').value;
+  const pw=document.getElementById('nu-pass').value;
+  if(!username){showNotif('Username is required','warning');return;}
+  if(!/^[a-z0-9._-]{2,32}$/.test(username)){showNotif('Username must be 2–32 chars (a-z, 0-9, . _ -)','warning');return;}
+  if(!ROLE_RANK[role]){showNotif('Invalid role','warning');return;}
+  if(!pw || pw.length<8){showNotif('Temporary password must be at least 8 characters','warning');return;}
+  const users=loadUsers();
+  if(users.some(u=>u&&u.username===username)){showNotif('User already exists','warning');return;}
+  let hash='';
+  try{
+    hash=await pwHash(pw);
+  }catch{
+    showNotif('Cannot create user (crypto error). Enable HTTPS.','warning');
+    return;
+  }
+  users.push({username,role,active:true,passwordHash:hash,createdAt:new Date().toISOString()});
+  saveUsers(users);
+  document.getElementById('nu-name').value='';
+  document.getElementById('nu-pass').value='';
+  renderUsers();
+  showNotif('User created','success');
+}
+
+function toggleUserActive(username){
+  if(!requireRole('admin'))return;
+  if(!DEMO_MODE){showNotif('Enable/disable is not supported in web mode','warning');return;}
+  const users=loadUsers();
+  const u=users.find(x=>x&&x.username===username);
+  if(!u)return;
+  if(currentUser && u.username===currentUser.username){showNotif('Cannot disable current user','warning');return;}
+  const adminCount=users.filter(x=>x&&x.active!==false&&x.role==='admin').length;
+  if(u.role==='admin' && u.active!==false && adminCount<=1){showNotif('Cannot disable last admin','warning');return;}
+  u.active = !(u.active!==false);
+  saveUsers(users);
+  renderUsers();
+  showNotif(u.active!==false?'User enabled':'User disabled','success');
+}
+
+async function resetUserPw(username){
+  if(!requireRole('admin'))return;
+  if(!DEMO_MODE){
+    return resetHttpUserPw(username);
+  }
+  const pw=prompt('Enter a new temporary password (min 8 chars):');
+  if(pw===null)return;
+  if(!pw || pw.length<8){showNotif('Password must be at least 8 characters','warning');return;}
+  const users=loadUsers();
+  const u=users.find(x=>x&&x.username===username);
+  if(!u)return;
+  try{
+    u.passwordHash=await pwHash(pw);
+  }catch{
+    showNotif('Password reset failed (crypto error). Enable HTTPS.','warning');
+    return;
+  }
+  saveUsers(users);
+  showNotif('Password reset','success');
+}
+
+function deleteUser(username){
+  if(!requireRole('admin'))return;
+  if(!DEMO_MODE){
+    return deleteHttpUser(username);
+  }
+  const users=loadUsers();
+  const u=users.find(x=>x&&x.username===username);
+  if(!u)return;
+  if(currentUser && u.username===currentUser.username){showNotif('Cannot delete current user','warning');return;}
+  if(u.role==='admin'){showNotif('Delete of admin users is blocked','warning');return;}
+  if(!confirm('Delete user "'+username+'"?'))return;
+  saveUsers(users.filter(x=>x&&x.username!==username));
+  renderUsers();
+  showNotif('User deleted','success');
+}
+
+async function renderHttpUsers(){
+  const tbody=document.getElementById('users-tbody');
+  if(!tbody)return;
+  tbody.innerHTML='<tr><td colspan="4" class="empty-cell">Loading…</td></tr>';
+  const users=await apiFetch('/api/admin/users',{method:'GET',headers:{'Content-Type':'application/json'}});
+  tbody.innerHTML='';
+  if(!Array.isArray(users) || users.length===0){
+    tbody.innerHTML='<tr><td colspan="4" class="empty-cell">No users</td></tr>';
+    return;
+  }
+  users.forEach(u=>{
+    const username=u.username||'';
+    const role=u.role||'viewer';
+    const isSelf=(currentUser && username===currentUser.username);
+    const actions=[
+      isSelf?'<span style="color:var(--text3);font-size:11px;">Current</span>':'',
+      `<button class="btn btn-outline btn-sm" onclick="resetUserPw('${username}')">Reset</button>`,
+      isSelf?`<button class="btn btn-outline btn-sm" onclick="changeMyHttpPw()">My Password</button>`:'',
+      (username!=='zgadmin' && !isSelf)?`<button class="btn btn-danger-outline btn-sm" onclick="deleteUser('${username}')">Delete</button>`:''
+    ].filter(Boolean).join(' ');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:600;">${esc(username)}</td><td>${esc(role)}</td><td style="color:var(--success);">Active</td><td style="white-space:nowrap;">${actions}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function createHttpUser(){
+  const username=document.getElementById('nu-name').value.trim().toLowerCase();
+  const role=document.getElementById('nu-role').value;
+  const pw=document.getElementById('nu-pass').value;
+  if(!username){showNotif('Username is required','warning');return;}
+  if(!/^[a-z0-9._-]{2,32}$/.test(username)){showNotif('Username must be 2–32 chars (a-z, 0-9, . _ -)','warning');return;}
+  if(!pw || pw.length<8){showNotif('Password must be at least 8 characters','warning');return;}
+  await apiFetch('/api/admin/users',{method:'POST',body:JSON.stringify({username,password:pw,role}),headers:{'Content-Type':'application/json'}});
+  document.getElementById('nu-name').value='';
+  document.getElementById('nu-pass').value='';
+  await renderHttpUsers();
+  showNotif('User created','success');
+}
+
+async function resetHttpUserPw(username){
+  const pw=prompt('Enter a new password (min 8 chars):');
+  if(pw===null)return;
+  if(!pw || pw.length<8){showNotif('Password must be at least 8 characters','warning');return;}
+  await apiFetch('/api/admin/users/'+encodeURIComponent(username)+'/password',{method:'POST',body:JSON.stringify({password:pw}),headers:{'Content-Type':'application/json'}});
+  showNotif('Password updated','success');
+}
+
+async function changeMyHttpPw(){
+  const pw=prompt('Enter a new password (min 8 chars):');
+  if(pw===null)return;
+  if(!pw || pw.length<8){showNotif('Password must be at least 8 characters','warning');return;}
+  await apiFetch('/api/admin/me/password',{method:'POST',body:JSON.stringify({password:pw}),headers:{'Content-Type':'application/json'}});
+  showNotif('Password updated','success');
+}
+
+async function deleteHttpUser(username){
+  if(!confirm('Delete user "'+username+'"?'))return;
+  await apiFetch('/api/admin/users/'+encodeURIComponent(username),{method:'DELETE',headers:{'Content-Type':'application/json'}});
+  await renderHttpUsers();
+  showNotif('User deleted','success');
+}
+
+// ── NAVIGATION ────────────────────────────────────────
+function gotoPage(id, el){
+  if(!canAccessPage(id)){
+    showNotif('Access denied','warning');
+    id='dashboard';
+    el=document.querySelector(`.nav-item[onclick*="gotoPage('dashboard'"]`);
+  }
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  if(id==='dashboard') refreshSummary().catch(()=>{});
+  if(id==='analytics') refreshSummary().catch(()=>{});
+  if(id==='jobs') refreshJobs().catch(()=>{});
+  if(id==='settings') checkBackend().catch(()=>{});
+}
+
+async function refreshJobs(){
+  const body=document.getElementById('jobs-tbody');
+  if(!body)return;
+  try{
+    const jobs=await apiFetch('/api/jobs?limit=50',{method:'GET',headers:{'Content-Type':'application/json'}});
+    body.innerHTML='';
+    if(!Array.isArray(jobs) || jobs.length===0){
+      body.innerHTML='<tr><td colspan="8" class="empty-cell">No jobs yet</td></tr>';
+      return;
+    }
+    jobs.forEach((j,idx)=>{
+      const src=(j&&j.src_user&&j.src_host)?(j.src_user+'@'+j.src_host):'—';
+      const dst=(j&&j.dst_user&&j.dst_host)?(j.dst_user+'@'+j.dst_host):'—';
+      const st=j.status||'—';
+      const badge=st==='succeeded'?'badge-green':st==='failed'?'badge-red':st==='running'?'badge-blue':'badge-gray';
+      const started=j.started_at?new Date(j.started_at*1000).toLocaleString():'—';
+      const actions=`<button class="btn btn-outline btn-sm" onclick="downloadJobLog('${j.id}')">Log</button>`;
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td style="font-family:var(--mono);font-size:10px;color:var(--text3);">#${String(idx+1).padStart(3,'0')}</td><td>${src}</td><td>${dst}</td><td><span class="badge ${badge}">${st}</span></td><td>—</td><td>—</td><td style="font-size:11px;color:var(--text3);">${started}</td><td>${actions}</td>`;
+      body.appendChild(tr);
+    });
+  }catch(e){
+    body.innerHTML='<tr><td colspan="8" class="empty-cell">Cannot load jobs (check API token)</td></tr>';
+  }
+}
+
+async function downloadJobLog(jobId){
+  try{
+    const log=await apiFetch('/api/jobs/'+encodeURIComponent(jobId)+'/log',{method:'GET',headers:{'Content-Type':'application/json'}});
+    const blob=new Blob([String(log||'')],{type:'text/plain'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='job-'+jobId+'.log';a.click();
+    showNotif('Log downloaded','success');
+  }catch(e){
+    showNotif('Log error: '+(e&&e.message?e.message:String(e)),'warning');
+  }
+}
+
+let summaryTimer=null;
+function startSummaryPolling(){
+  if(summaryTimer) return;
+  refreshSummary().catch(()=>{});
+  summaryTimer=setInterval(()=>{
+    const active=document.querySelector('.page.active');
+    const id=active?active.id.replace('page-',''):'';
+    if(['dashboard','analytics','jobs'].includes(id)) refreshSummary().catch(()=>{});
+  },5000);
+}
+
+async function fetchJobs(limit=200){
+  try{
+    const jobs=await apiFetch('/api/jobs?limit='+String(limit),{method:'GET',headers:{'Content-Type':'application/json'}});
+    return Array.isArray(jobs)?jobs:[];
+  }catch{
+    return null;
+  }
+}
+
+function setText(id,val){
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.textContent=String(val);
+}
+
+function fmtBytes(bytes){
+  const n=Number(bytes)||0;
+  const abs=Math.abs(n);
+  if(abs>=1024**3) return (n/(1024**3)).toFixed(2).replace(/\.00$/,'')+' GB';
+  if(abs>=1024**2) return (n/(1024**2)).toFixed(1).replace(/\.0$/,'')+' MB';
+  if(abs>=1024) return Math.round(n/1024)+' KB';
+  return Math.round(n)+' B';
+}
+function fmtMB(bytes){
+  const n=Number(bytes)||0;
+  return (n/(1024**2)).toFixed(1).replace(/\.0$/,'')+' MB';
+}
+function fmtDuration(seconds){
+  const s=Math.max(0,Math.floor(Number(seconds)||0));
+  const h=Math.floor(s/3600);
+  const m=Math.floor((s%3600)/60);
+  if(h<=0) return `${m}m`;
+  return `${h}h ${m}m`;
+}
+function jobDurationSec(j){
+  if(j && Number.isFinite(Number(j.duration_seconds))) return Number(j.duration_seconds)||0;
+  const a=Number(j&&j.started_at)||0;
+  const b=Number(j&&j.ended_at)||0;
+  return (a&&b&&b>=a)?(b-a):0;
+}
+function jobBytes(j){ return Number(j&&j.transferred_bytes)||0; }
+function jobMsgs(j){ return Number(j&&j.transferred_messages)||0; }
+
+function renderAnalytics(jobs){
+  if(!Array.isArray(jobs)) return;
+
+  const succeeded=jobs.filter(j=>j && j.status==='succeeded');
+  const failed=jobs.filter(j=>j && j.status==='failed');
+  const finished=succeeded.length+failed.length;
+
+  const totalBytes=succeeded.reduce((a,j)=>a+jobBytes(j),0);
+  const totalMsgs=succeeded.reduce((a,j)=>a+jobMsgs(j),0);
+  const avgBytes = succeeded.length ? (totalBytes/succeeded.length) : 0;
+  const avgDur = succeeded.length ? Math.round(succeeded.reduce((a,j)=>a+jobDurationSec(j),0)/succeeded.length) : 0;
+
+  setText('a-total-data', fmtBytes(totalBytes));
+  setText('a-avg-data', `avg ${fmtMB(avgBytes)}/account`);
+  setText('a-avg-duration', fmtDuration(avgDur));
+
+  // Monthly chart (emails) for current year
+  const chart=document.getElementById('monthly-chart');
+  if(chart){
+    const now=new Date();
+    const y=now.getFullYear();
+    const months=new Array(12).fill(0);
+    succeeded.forEach(j=>{
+      const t=Number(j.ended_at||j.started_at||j.created_at)||0;
+      if(!t) return;
+      const d=new Date(t*1000);
+      if(d.getFullYear()!==y) return;
+      const m=d.getMonth();
+      months[m]+=jobMsgs(j);
+    });
+    const sum=months.reduce((a,b)=>a+b,0);
+    if(!sum){
+      chart.classList.add('empty');
+      chart.innerHTML='<div class="empty-chart">No data</div>';
+    }else{
+      chart.classList.remove('empty');
+      const max=Math.max(1,...months);
+      chart.innerHTML=months.map((v)=>{
+        const h=Math.max(2,Math.round((v/max)*100));
+        const title=`${v} emails`;
+        return `<div class="mb" title="${esc(title)}" style="height:${h}%;"></div>`;
+      }).join('');
+    }
+  }
+
+  // Donut
+  const donutTotal=document.getElementById('donut-total');
+  if(donutTotal) donutTotal.textContent=String(finished);
+  const legend=document.querySelector('.donut-legend');
+  if(legend && !legend.querySelector('#donut-completed')){
+    legend.innerHTML=`
+      <div class="dl-item"><div class="dl-dot" style="background:var(--blue)"></div>Completed — <span id="donut-completed">0</span> (<span id="donut-completed-pct">0</span>%)</div>
+      <div class="dl-item"><div class="dl-dot" style="background:var(--warning)"></div>Paused — <span id="donut-paused">0</span> (<span id="donut-paused-pct">0</span>%)</div>
+      <div class="dl-item"><div class="dl-dot" style="background:var(--danger)"></div>Failed — <span id="donut-failed">0</span> (<span id="donut-failed-pct">0</span>%)</div>
+    `;
+  }
+  const pct=(n)=>finished?Math.round((n/finished)*100):0;
+  setText('donut-completed',succeeded.length);
+  setText('donut-completed-pct',pct(succeeded.length));
+  setText('donut-paused',0);
+  setText('donut-paused-pct',0);
+  setText('donut-failed',failed.length);
+  setText('donut-failed-pct',pct(failed.length));
+
+  // Top migrations table
+  const top=document.getElementById('top-migs-tbody');
+  if(top){
+    const topJobs=[...succeeded].sort((a,b)=>jobBytes(b)-jobBytes(a)).slice(0,8);
+    if(!topJobs.length){
+      top.innerHTML='<tr><td colspan="6" class="empty-cell">No migrations yet</td></tr>';
+    }else{
+      top.innerHTML=topJobs.map(j=>{
+        const src=(j&&j.src_user&&j.src_host)?`${esc(j.src_user)}@${esc(j.src_host)}`:'—';
+        const dst=(j&&j.dst_user&&j.dst_host)?`${esc(j.dst_user)}@${esc(j.dst_host)}`:'—';
+        const emails=jobMsgs(j);
+        const size=fmtBytes(jobBytes(j));
+        const dur=fmtDuration(jobDurationSec(j));
+        const st=statusBadge(j.status);
+        return `<tr><td>${src}</td><td>${dst}</td><td>${emails?emails.toLocaleString():'—'}</td><td>${esc(size)}</td><td>${esc(dur)}</td><td>${st}</td></tr>`;
+      }).join('');
+    }
+  }
+}
+
+function statusBadge(status){
+  const st=String(status||'—');
+  const cls=st==='succeeded'?'badge-green':st==='failed'?'badge-red':st==='running'?'badge-blue':(st==='queued'?'badge-gray':'badge-gray');
+  return `<span class="badge ${cls}">${esc(st)}</span>`;
+}
+
+function jobWhen(job){
+  const t = (job.ended_at||job.started_at||job.created_at);
+  if(!t) return '—';
+  try{ return new Date(Number(t)*1000).toLocaleString(); }catch{ return '—'; }
+}
+
+function renderDashTables(jobs){
+  const live=document.getElementById('dash-live-tbody');
+  if(live){
+    const active=jobs.filter(j=>j && (j.status==='running' || j.status==='queued')).slice(0,3);
+    live.innerHTML='';
+    if(active.length===0){
+      live.innerHTML='<tr><td colspan="3" class="empty-cell">No jobs running</td></tr>';
+    }else{
+      active.forEach(j=>{
+        const src=(j.src_user?j.src_user:'—');
+        const dst=(j.dst_user?j.dst_user:'—');
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td><div style="font-size:12px;font-weight:600;">${esc(src)}</div><div style="font-size:10px;color:var(--text3);">→ ${esc(dst)}</div></td><td>—</td><td>${statusBadge(j.status)}</td>`;
+        live.appendChild(tr);
+      });
+    }
+  }
+
+  const act=document.getElementById('dash-activity-tbody');
+  if(act){
+    const recent=jobs.slice(0,5);
+    act.innerHTML='';
+    if(recent.length===0){
+      act.innerHTML='<tr><td colspan="3" class="empty-cell">No activity yet</td></tr>';
+    }else{
+      recent.forEach(j=>{
+        const who=j.src_user||'—';
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${esc(who)}</td><td>${statusBadge(j.status)}</td><td style="font-size:11px;color:var(--text3);">${esc(jobWhen(j))}</td>`;
+        act.appendChild(tr);
+      });
+    }
+  }
+}
+
+async function refreshSummary(){
+  if(DEMO_MODE) return;
+  const jobs=await fetchJobs(200);
+  if(jobs===null) return;
+
+  const total=jobs.length;
+  const running=jobs.filter(j=>j && j.status==='running').length;
+  const succeeded=jobs.filter(j=>j && j.status==='succeeded').length;
+  const failed=jobs.filter(j=>j && j.status==='failed').length;
+  const finished=succeeded+failed;
+  const errRate=finished?Math.round((failed/finished)*100):0;
+
+  setText('d-total',total);
+  setText('d-running',running);
+  setText('d-completed',succeeded);
+  setText('d-failed',failed);
+  setText('a-total-jobs',total);
+  setText('a-error-rate',errRate+'%');
+
+  setBadge('sb-running',running);
+
+  renderDashTables(jobs);
+  renderAnalytics(jobs);
+}
+
+// ── TABS ──────────────────────────────────────────────
+function switchTab(ns, id, btn){
+  document.querySelectorAll('#page-migrate .tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#page-migrate .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(ns+'-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='preview') buildCmd();
+}
+
+// ── CHIPS ─────────────────────────────────────────────
+const chipFlags={};
+function toggleChip(el,flag){
+  el.classList.toggle('on');
+  chipFlags[flag]=el.classList.contains('on');
+
+  // Mutually exclusive "tool" modes (checkbox UI, but only one can be active).
+  const toolFlags=['justlogin','justfoldersizes','justfolders'];
+  if(toolFlags.includes(flag) && chipFlags[flag]){
+    toolFlags.forEach(f=>{
+      if(f===flag) return;
+      chipFlags[f]=false;
+      const other=document.getElementById('chip-'+f);
+      if(other) other.classList.remove('on');
+    });
+  }
+
+  // Helpful presets
+  try{
+    if(flag==='office1' && chipFlags[flag]){
+      const h=document.getElementById('h1h'); if(h && !String(h.value||'').trim()) h.value='outlook.office365.com';
+      const a=document.getElementById('h1auth'); if(a) a.value='XOAUTH2';
+      updateAuthUI();
+    }
+    if(flag==='office2' && chipFlags[flag]){
+      const h=document.getElementById('h2h'); if(h && !String(h.value||'').trim()) h.value='outlook.office365.com';
+      const a=document.getElementById('h2auth'); if(a) a.value='XOAUTH2';
+      updateAuthUI();
+    }
+  }catch(e){}
+  buildCmd();
+}
+
+// ── CMD BUILDER ───────────────────────────────────────
+function v(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function updateAuthUI(){
+  const a1=(v('h1auth')||'LOGIN').toUpperCase();
+  const a2=(v('h2auth')||'LOGIN').toUpperCase();
+  const w1=document.getElementById('h1oauth-wrap'); if(w1) w1.style.display=(a1==='XOAUTH2')?'block':'none';
+  const w2=document.getElementById('h2oauth-wrap'); if(w2) w2.style.display=(a2==='XOAUTH2')?'block':'none';
+  const direct=document.getElementById('oauthdirect-card'); if(direct) direct.style.display=(a1==='XOAUTH2' || a2==='XOAUTH2')?'block':'none';
+}
+function buildCmd(){
+  const parts=['imapsync'];
+  if(v('h1h'))parts.push('--host1 '+v('h1h'));
+  if(v('h1p')&&v('h1p')!=='993')parts.push('--port1 '+v('h1p'));
+  if(v('h1u'))parts.push('--user1 '+v('h1u'));
+  const a1=v('h1auth');
+  if(v('h1pw'))parts.push('--password1 "***"');
+  else if(a1==='XOAUTH2' && (v('h1token')||v('h1direct')))parts.push('--password1 "x"');
+  const s1=v('h1ssl');if(s1==='ssl')parts.push('--ssl1');if(s1==='tls')parts.push('--tls1');
+  if(a1&&a1!=='LOGIN')parts.push('--authmech1 '+a1);
+  if(a1==='XOAUTH2'){
+    if(v('h1direct'))parts.push('--oauthdirect1 "***"');
+    else if(v('h1token'))parts.push('--oauthaccesstoken1 "***"');
+  }
+  if(v('h2h'))parts.push('--host2 '+v('h2h'));
+  if(v('h2p')&&v('h2p')!=='993')parts.push('--port2 '+v('h2p'));
+  if(v('h2u'))parts.push('--user2 '+v('h2u'));
+  const a2=v('h2auth');
+  if(v('h2pw'))parts.push('--password2 "***"');
+  else if(a2==='XOAUTH2' && (v('h2token')||v('h2direct')))parts.push('--password2 "x"');
+  const s2=v('h2ssl');if(s2==='ssl')parts.push('--ssl2');if(s2==='tls')parts.push('--tls2');
+  if(a2&&a2!=='LOGIN')parts.push('--authmech2 '+a2);
+  if(a2==='XOAUTH2'){
+    if(v('h2direct'))parts.push('--oauthdirect2 "***"');
+    else if(v('h2token'))parts.push('--oauthaccesstoken2 "***"');
+  }
+  const flagMap={dry:'--dry',delete2:'--delete2',delete1:'--delete1',useuid:'--useuid',fast:'--fast',subscribed:'--subscribed',noauthmd5:'--noauthmd5',gmail1:'--gmail1',gmail2:'--gmail2',office1:'--office365_1',office2:'--office365_2'};
+  const toolMode = chipFlags.justlogin ? 'justlogin' : chipFlags.justfoldersizes ? 'justfoldersizes' : chipFlags.justfolders ? 'justfolders' : '';
+  const toolArgsMap={justlogin:'--justlogin',justfoldersizes:'--justfoldersizes',justfolders:'--justfolders --nofoldersizes'};
+  if(toolMode){
+    // In tool modes, hide destructive/sync flags for clarity in the preview.
+    const keep=new Set(['--subscribed','--noauthmd5','--gmail1','--gmail2','--office365_1','--office365_2']);
+    Object.keys(flagMap).forEach(k=>{if(chipFlags[k] && keep.has(flagMap[k]))parts.push(flagMap[k]);});
+    parts.push(toolArgsMap[toolMode]);
+  }else{
+    Object.keys(flagMap).forEach(k=>{if(chipFlags[k])parts.push(flagMap[k]);});
+  }
+  if(chipFlags.verbose) parts.push('--debug');
+  if(v('adv-folder'))parts.push('--folder "'+v('adv-folder')+'"');
+  if(v('adv-skip'))parts.push('--skipfolder "'+v('adv-skip')+'"');
+  if(v('adv-maxage'))parts.push('--maxage '+v('adv-maxage'));
+  if(v('adv-minage'))parts.push('--minage '+v('adv-minage'));
+  if(v('adv-maxsize'))parts.push('--maxsize '+v('adv-maxsize'));
+  if(v('adv-minsize'))parts.push('--minsize '+v('adv-minsize'));
+  if(v('adv-au1'))parts.push('--authuser1 "'+v('adv-au1')+'"');
+  if(v('adv-au2'))parts.push('--authuser2 "'+v('adv-au2')+'"');
+  if((document.getElementById('adv-proxy1')||{}).checked)parts.push('--proxyauth1');
+  if((document.getElementById('adv-proxy2')||{}).checked)parts.push('--proxyauth2');
+  if(v('adv-extra'))parts.push(v('adv-extra'));
+  const box=document.getElementById('cmd-out');
+  if(!box)return;
+  box.innerHTML=parts.map((p,i)=>{
+    if(i===0)return`<span class="ck">${p}</span>`;
+    const sp=p.indexOf(' ');
+    if(p.startsWith('--')&&sp>-1)return`<span class="cf">${p.slice(0,sp)}</span> <span class="cv">${p.slice(sp+1)}</span>`;
+    if(p.startsWith('--'))return`<span class="cf">${p}</span>`;
+    return`<span class="cv">${p}</span>`;
+  }).join(' \\\n&nbsp;&nbsp;');
+}
+function copyCmd(){
+  const parts=[];document.querySelectorAll('#cmd-out span').forEach(s=>{
+    const t=s.textContent;if(t!=='***')parts.push(t);
+  });
+  navigator.clipboard.writeText(document.getElementById('cmd-out').textContent.replace(/\s+\\/g,' \\\n  ')).then(()=>showNotif('Command copied!','success'));
+}
+function dlCmd(){
+  const text='#!/bin/bash\n'+document.getElementById('cmd-out').textContent.replace(/\s+\\/g,' \\\n  ');
+  const a=document.createElement('a');a.href='data:text/plain,'+encodeURIComponent(text);a.download='sync-mail-migrate.sh';a.click();
+  showNotif('Script downloaded!','success');
+}
+
+try{ updateAuthUI(); }catch(e){}
+
+// ── SYNC SIMULATION ───────────────────────────────────
+let si=null,sp=0,tr=0,sk=0,er=0,kb=0,li=0;
+let jobLabel='Migration';
+const LOGS=[
+  ['i','Resolving host1…'],['s','Login OK on host1'],
+  ['i','Resolving host2…'],['s','Login OK on host2'],
+  ['i','Calculating folder sizes…'],
+  ['m','INBOX: 4,521 msgs (1.2 GB)'],['m','Sent: 2,100 msgs (480 MB)'],
+  ['i','Starting transfer…'],
+  ['s','Copied INBOX/msg_0001'],['s','Copied INBOX/msg_0002'],
+  ['m','Skipped (duplicate): msg_0003'],
+  ['s','Copied Sent/msg_0001'],['w','Slow connection, retrying…'],
+  ['s','Folder INBOX complete'],['s','Folder Sent complete'],
+  ['i','Syncing flags…'],['s','All flags synchronized'],
+  ['s','Migration complete!'],
+];
+const LBLS=['Connecting…','Authenticating…','Calculating sizes…','Transferring INBOX…','Transferring Sent…','Syncing flags…','Finalizing…','Complete!'];
+function tlog(type,msg){
+  const t=document.getElementById('term');
+  if(!t)return;
+  const ts=new Date().toTimeString().slice(0,8);
+  const d=document.createElement('div');
+  d.className='tl tl-'+type;
+  d.textContent=`[${ts}] ${msg}`;
+  t.appendChild(d);t.scrollTop=t.scrollHeight;
+}
+function startSync(dry){
+  if(!requireRole('operator'))return;
+  if(DEMO_MODE){
+    if(si)return;
+    document.getElementById('prog-wrap').style.display='block';
+    document.getElementById('btn-stop').style.display='inline-flex';
+    document.getElementById('term').innerHTML='';
+    sp=0;tr=0;sk=0;er=0;kb=0;li=0;
+    if(dry)tlog('i','--- DRY RUN: No emails will actually be transferred ---');
+    si=setInterval(()=>{
+      sp=Math.min(sp+(Math.random()*4+1),100);
+      tr+=Math.floor(Math.random()*30+5);
+      sk+=Math.random()>.8?Math.floor(Math.random()*4+1):0;
+      er+=Math.random()>.97?1:0;
+      kb+=Math.random()*500+50;
+      const pct=Math.floor(sp);
+      document.getElementById('prog-bar').style.width=pct+'%';
+      document.getElementById('prog-pct').textContent=pct+'%';
+      document.getElementById('prog-lbl').textContent=LBLS[Math.floor(pct/13)]||'Running…';
+      document.getElementById('s-trans').textContent=tr.toLocaleString();
+      document.getElementById('s-skip').textContent=sk.toLocaleString();
+      document.getElementById('s-err').textContent=er;
+      document.getElementById('s-size').textContent=(kb/1024).toFixed(1)+' MB';
+      if(li<LOGS.length&&Math.random()>.55){tlog(LOGS[li][0],LOGS[li][1]);li++;}
+      if(sp>=100){
+        clearInterval(si);si=null;
+        document.getElementById('btn-stop').style.display='none';
+        document.getElementById('prog-lbl').textContent=dry?'Dry run complete!':'Migration complete!';
+        showNotif(dry?'Dry run finished!':'Migration completed!','success');
+      }
+    },350);
+    return;
+  }
+  const toolMode = chipFlags.justlogin ? 'justlogin' : chipFlags.justfoldersizes ? 'justfoldersizes' : chipFlags.justfolders ? 'justfolders' : '';
+  startBackendJob(dry, toolMode).catch(e=>showNotif((e&&e.message)?e.message:String(e),'warning'));
+}
+
+function startTool(mode){
+  if(!requireRole('operator'))return;
+  if(DEMO_MODE){
+    if(si)return;
+    document.getElementById('prog-wrap').style.display='block';
+    document.getElementById('btn-stop').style.display='inline-flex';
+    document.getElementById('term').innerHTML='';
+    sp=0;tr=0;sk=0;er=0;kb=0;li=0;
+    if(mode==='justlogin') tlog('i','--- CHECK CREDENTIALS: No emails will be transferred ---');
+    else if(mode==='justfoldersizes') tlog('i','--- FOLDER SIZES: No emails will be transferred ---');
+    else if(mode==='justfolders') tlog('i','--- CREATE FOLDERS: No emails will be transferred ---');
+    else tlog('i','--- TOOL MODE ---');
+    si=setInterval(()=>{
+      sp=Math.min(sp+(Math.random()*7+3),100);
+      const pct=Math.floor(sp);
+      document.getElementById('prog-bar').style.width=pct+'%';
+      document.getElementById('prog-pct').textContent=pct+'%';
+      document.getElementById('prog-lbl').textContent=(mode==='justlogin')?'Checking credentialsâ€¦':(mode==='justfoldersizes')?'Calculating sizesâ€¦':'Creating foldersâ€¦';
+      if(li<LOGS.length&&Math.random()>.6){tlog(LOGS[li][0],LOGS[li][1]);li++;}
+      if(sp>=100){
+        clearInterval(si);si=null;
+        document.getElementById('btn-stop').style.display='none';
+        document.getElementById('prog-lbl').textContent='Done!';
+        showNotif('Finished!','success');
+      }
+    },280);
+    return;
+  }
+  startBackendJob(false, mode).catch(e=>showNotif((e&&e.message)?e.message:String(e),'warning'));
+}
+
+async function startBackendJob(dry, toolMode){
+  if(!requireRole('operator'))return;
+  jobLabel = toolMode==='justlogin' ? 'Credential check'
+    : toolMode==='justfoldersizes' ? 'Folder sizes'
+    : toolMode==='justfolders' ? 'Create folders'
+    : dry ? 'Dry run'
+    : 'Migration';
+  const src={
+    host:v('h1h'),port:Number(v('h1p')||'993'),user:v('h1u'),password:(document.getElementById('h1pw')||{}).value||'',
+    ssl_mode:(document.getElementById('h1ssl')||{}).value||'ssl',
+    authmech:(document.getElementById('h1auth')||{}).value||'LOGIN',
+    oauth_access_token:(document.getElementById('h1token')||{}).value||'',
+    oauth_direct:(document.getElementById('h1direct')||{}).value||'',
+    authuser:v('adv-au1'),
+    proxyauth:!!((document.getElementById('adv-proxy1')||{}).checked)
+  };
+  const dst={
+    host:v('h2h'),port:Number(v('h2p')||'993'),user:v('h2u'),password:(document.getElementById('h2pw')||{}).value||'',
+    ssl_mode:(document.getElementById('h2ssl')||{}).value||'ssl',
+    authmech:(document.getElementById('h2auth')||{}).value||'LOGIN',
+    oauth_access_token:(document.getElementById('h2token')||{}).value||'',
+    oauth_direct:(document.getElementById('h2direct')||{}).value||'',
+    authuser:v('adv-au2'),
+    proxyauth:!!((document.getElementById('adv-proxy2')||{}).checked)
+  };
+  const a1=(src.authmech||'LOGIN').toUpperCase();
+  const a2=(dst.authmech||'LOGIN').toUpperCase();
+  const srcNeedsPw=a1!=='XOAUTH2';
+  const dstNeedsPw=a2!=='XOAUTH2';
+  const srcHasOauth=!!((src.oauth_direct||'').trim() || (src.oauth_access_token||'').trim());
+  const dstHasOauth=!!((dst.oauth_direct||'').trim() || (dst.oauth_access_token||'').trim());
+  if(!src.host||!src.user||(!srcNeedsPw && !srcHasOauth)|| (srcNeedsPw && !src.password) || !dst.host||!dst.user||(!dstNeedsPw && !dstHasOauth) || (dstNeedsPw && !dst.password)){
+    showNotif('Fill in host/user/password, or for XOAUTH2 provide an OAuth token/direct string','warning');
+    return;
+  }
+  const flagMap={dry:'--dry',delete2:'--delete2',delete1:'--delete1',useuid:'--useuid',fast:'--fast',subscribed:'--subscribed',noauthmd5:'--noauthmd5',gmail1:'--gmail1',gmail2:'--gmail2',office1:'--office365_1',office2:'--office365_2'};
+  let extra_flags=Object.keys(flagMap).filter(k=>chipFlags[k]).map(k=>flagMap[k]);
+
+  const toolArgsMap={
+    justlogin:'--justlogin',
+    justfoldersizes:'--justfoldersizes',
+    justfolders:'--justfolders --nofoldersizes'
+  };
+  const toolArgs=(toolMode && toolArgsMap[toolMode])?toolArgsMap[toolMode]:'';
+  if(toolArgs){
+    const keep=new Set(['--subscribed','--noauthmd5','--gmail1','--gmail2','--office365_1','--office365_2']);
+    extra_flags=extra_flags.filter(f=>keep.has(f));
+  }
+
+  const userExtra=((document.getElementById('adv-extra')||{}).value||'').trim();
+  const verboseArg = chipFlags['verbose'] ? '--debug' : '';
+  const autoArgs = [toolArgs, verboseArg].filter(Boolean).join(' ').trim();
+  const extra_args=(autoArgs ? (autoArgs + (userExtra?(' '+userExtra):'')) : userExtra);
+  const payload={
+    src,dst,dry_run:!!(dry && !toolArgs),extra_flags,
+    folder:v('adv-folder')||null,
+    skipfolder:v('adv-skip')||null,
+    maxage:v('adv-maxage')?Number(v('adv-maxage')):null,
+    minage:v('adv-minage')?Number(v('adv-minage')):null,
+    maxsize:v('adv-maxsize')?Number(v('adv-maxsize')):null,
+    minsize:v('adv-minsize')?Number(v('adv-minsize')):null,
+    extra_args
+  };
+
+  document.getElementById('prog-wrap').style.display='block';
+  document.getElementById('btn-stop').style.display='none';
+  document.getElementById('term').innerHTML='';
+  document.getElementById('prog-bar').style.width='8%';
+  document.getElementById('prog-pct').textContent='—';
+  document.getElementById('prog-lbl').textContent='Queued…';
+  tlog('i','Submitting job to backend…');
+
+  const job=await apiFetch('/api/jobs',{method:'POST',body:JSON.stringify(payload)});
+  tlog('s','Job created: '+job.id);
+  await pollJob(job.id);
+}
+
+async function pollJob(jobId){
+  const started=Date.now();
+  for(;;){
+    const j=await apiFetch('/api/jobs/'+encodeURIComponent(jobId),{method:'GET',headers:{'Content-Type':'application/json'}});
+    document.getElementById('prog-lbl').textContent='Status: '+j.status;
+    if(j.status==='running') document.getElementById('prog-bar').style.width='55%';
+    if(j.status==='succeeded') document.getElementById('prog-bar').style.width='100%';
+    if(j.status==='failed') document.getElementById('prog-bar').style.width='100%';
+    if(j.status==='succeeded' || j.status==='failed'){
+      const exitCode=(j.exit_code??'');
+      tlog(j.status==='succeeded'?'s':'e','Finished (exit '+exitCode+')');
+      if(j.status==='failed' && j.error){
+        tlog('e',String(j.error).slice(0,600));
+      }
+      try{
+        const log=await apiFetch('/api/jobs/'+encodeURIComponent(jobId)+'/log',{method:'GET',headers:{'Content-Type':'application/json'}});
+        if(log){
+          String(log).split(/\r?\n/).slice(-300).forEach(line=>{ if(line.trim()) tlog('m',line); });
+        }
+      }catch(e){
+        tlog('w','Log unavailable: '+(e&&e.message?e.message:String(e)));
+      }
+      document.getElementById('s-err').textContent=j.status==='failed'?(String(exitCode||'1')):'0';
+      showNotif(j.status==='succeeded'?(jobLabel+' complete'):(jobLabel+' failed'),j.status==='succeeded'?'success':'warning');
+      return;
+    }
+    if(Date.now()-started>1000*60*60){showNotif('Job timed out in UI (still running on server)','warning');return;}
+    await new Promise(r=>setTimeout(r,2000));
+  }
+}
+function stopSync(){
+  if(si){clearInterval(si);si=null;}
+  document.getElementById('btn-stop').style.display='none';
+  document.getElementById('prog-lbl').textContent='Stopped';
+  tlog('w','Stopped by user');
+  showNotif('Migration stopped','success');
+}
+
+// ── MULTI-ACCOUNT ─────────────────────────────────────
+function addMaRow(){
+  const c=document.getElementById('ma-rows');
+  const d=document.createElement('div');d.className='ma-row';
+  const inp=(ph,t)=>`<input style="background:var(--surface3);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:12px;outline:none;width:100%;" type="${t}" placeholder="${ph}">`;
+  d.innerHTML=`<div class="ma-inputs" style="grid-template-columns:2fr 1fr 2fr 1fr;">${inp('user@source.com','text')}${inp('••••••','password')}${inp('user@dest.com','text')}${inp('••••••','password')}</div><button class="ma-del" onclick="this.closest('.ma-row').remove()">×</button>`;
+  c.appendChild(d);
+  try{ updateMultiAuthUI(); }catch(e){}
+}
+function dlCsv(){
+  showNotif('CSV template downloaded!','success');
+}
+
+function updateMultiAuthUI(){
+  const a1=((document.getElementById('ms-auth1')||{}).value||'LOGIN').toUpperCase();
+  const a2=((document.getElementById('ms-auth2')||{}).value||'LOGIN').toUpperCase();
+  const h1=((document.getElementById('ms-h1')||{}).value||'').trim().toLowerCase();
+  const h2=((document.getElementById('ms-h2')||{}).value||'').trim().toLowerCase();
+  // Auto-preset Office365 to XOAUTH2 to avoid BasicAuthBlocked errors.
+  try{
+    if((h1==='outlook.office365.com' || h1.endsWith('.office365.com')) && a1!=='XOAUTH2'){
+      const sel=document.getElementById('ms-auth1'); if(sel) sel.value='XOAUTH2';
+    }
+    if((h2==='outlook.office365.com' || h2.endsWith('.office365.com')) && a2!=='XOAUTH2'){
+      const sel=document.getElementById('ms-auth2'); if(sel) sel.value='XOAUTH2';
+    }
+  }catch(e){}
+  const aa1=((document.getElementById('ms-auth1')||{}).value||'LOGIN').toUpperCase();
+  const aa2=((document.getElementById('ms-auth2')||{}).value||'LOGIN').toUpperCase();
+  const l1=document.getElementById('ms-lbl-s1'); if(l1) l1.textContent=(aa1==='XOAUTH2')?'Source Token':'Source Pass';
+  const l2=document.getElementById('ms-lbl-s2'); if(l2) l2.textContent=(aa2==='XOAUTH2')?'Dest Token':'Dest Pass';
+  const rows=document.querySelectorAll('#ma-rows .ma-row');
+  rows.forEach(r=>{
+    const inputs=r.querySelectorAll('input');
+    if(inputs && inputs.length>=4){
+      inputs[1].placeholder=(aa1==='XOAUTH2')?'access token':'••••••';
+      inputs[3].placeholder=(aa2==='XOAUTH2')?'access token':'••••••';
+    }
+  });
+}
+
+function _msSslMode(selId){
+  const v=((document.getElementById(selId)||{}).value||'SSL/TLS').toUpperCase();
+  if(v.includes('STARTTLS')) return 'tls';
+  if(v.includes('NONE')) return 'none';
+  return 'ssl';
+}
+
+async function startMultiBatch(dryAll){
+  if(!requireRole('operator'))return;
+
+  updateMultiAuthUI();
+
+  const host1=(document.getElementById('ms-h1')||{}).value?.trim()||'';
+  const host2=(document.getElementById('ms-h2')||{}).value?.trim()||'';
+  const port1=Number((document.getElementById('ms-p1')||{}).value||'993');
+  const port2=Number((document.getElementById('ms-p2')||{}).value||'993');
+  const auth1=((document.getElementById('ms-auth1')||{}).value||'LOGIN').toUpperCase();
+  const auth2=((document.getElementById('ms-auth2')||{}).value||'LOGIN').toUpperCase();
+  const ssl1=_msSslMode('ms-ssl1');
+  const ssl2=_msSslMode('ms-ssl2');
+
+  if(!host1 || !host2){
+    showNotif('Fill in source and destination server host','warning');
+    return;
+  }
+
+  const delaySec=Math.max(0, Number((document.getElementById('ms-delay')||{}).value||'0')||0);
+  const retries=Math.max(0, Number((document.getElementById('ms-retry')||{}).value||'0')||0);
+
+  // Map existing chip toggles for batch mode (reuse global chipFlags)
+  const extra_flags=[];
+  if(chipFlags['useuid2']) extra_flags.push('--useuid');
+  if(chipFlags['fast2']) extra_flags.push('--fast');
+  if(chipFlags['dry2'] || dryAll) extra_flags.push('--dry');
+  if(chipFlags['ssl-both']){ /* already reflected by ssl_mode defaults; keep for UI */ }
+
+  const jobs=[];
+  document.querySelectorAll('#ma-rows .ma-row').forEach(r=>{
+    const inputs=r.querySelectorAll('input');
+    if(!inputs || inputs.length<4) return;
+    const srcUser=(inputs[0].value||'').trim();
+    const srcSecret=(inputs[1].value||'').trim();
+    const dstUser=(inputs[2].value||'').trim();
+    const dstSecret=(inputs[3].value||'').trim();
+    if(!srcUser && !dstUser) return;
+    jobs.push({srcUser,srcSecret,dstUser,dstSecret});
+  });
+
+  if(!jobs.length){
+    showNotif('Add at least one account row','warning');
+    return;
+  }
+
+  // Validate rows
+  for(const j of jobs){
+    if(!j.srcUser || !j.dstUser){
+      showNotif('Each row needs source + destination email','warning');
+      return;
+    }
+    if(auth1==='XOAUTH2'){
+      if(!j.srcSecret){ showNotif('XOAUTH2 requires source token for each row','warning'); return; }
+    }else{
+      if(!j.srcSecret){ showNotif('Source password is required for each row','warning'); return; }
+    }
+    if(auth2==='XOAUTH2'){
+      if(!j.dstSecret){ showNotif('XOAUTH2 requires destination token for each row','warning'); return; }
+    }else{
+      if(!j.dstSecret){ showNotif('Destination password is required for each row','warning'); return; }
+    }
+  }
+
+  showNotif(`Submitting ${jobs.length} jobs…`,'success');
+
+  // Submit sequentially (backend already limits concurrency with IMAPSYNC_UI_MAX_WORKERS)
+  let ok=0,fail=0;
+  for(let idx=0; idx<jobs.length; idx++){
+    const j=jobs[idx];
+    let lastErr=null;
+    for(let attempt=0; attempt<=retries; attempt++){
+      try{
+        const payload={
+          src:{
+            host:host1,port:port1,user:j.srcUser,password:(auth1==='XOAUTH2')?'':j.srcSecret,
+            ssl_mode:ssl1,authmech:auth1,
+            oauth_access_token:(auth1==='XOAUTH2')?j.srcSecret:'',
+            oauth_direct:''
+          },
+          dst:{
+            host:host2,port:port2,user:j.dstUser,password:(auth2==='XOAUTH2')?'':j.dstSecret,
+            ssl_mode:ssl2,authmech:auth2,
+            oauth_access_token:(auth2==='XOAUTH2')?j.dstSecret:'',
+            oauth_direct:''
+          },
+          dry_run: !!(dryAll || chipFlags['dry2']),
+          extra_flags
+        };
+        await apiFetch('/api/jobs',{method:'POST',body:JSON.stringify(payload)});
+        ok++;
+        lastErr=null;
+        break;
+      }catch(e){
+        lastErr=e;
+        await new Promise(r=>setTimeout(r,1000));
+      }
+    }
+    if(lastErr){ fail++; }
+    if(delaySec>0 && idx < jobs.length-1){
+      await new Promise(r=>setTimeout(r,delaySec*1000));
+    }
+  }
+
+  if(fail===0) showNotif(`Batch queued: ${ok}/${jobs.length} submitted`,'success');
+  else showNotif(`Batch queued with errors: ${ok} ok, ${fail} failed`,'warning');
+}
+
+// ── BULK IMPORT ────────────────────────────────────────
+let bulkFile=null;
+function bulkFileSelected(files){
+  if(!files||!files.length)return;
+  bulkFile=files[0];
+  const s=document.getElementById('bulk-file-status');
+  if(s)s.textContent=bulkFile.name;
+  showNotif('Selected '+bulkFile.name,'success');
+}
+function queueBulkMigration(){
+  if(!requireRole('operator'))return;
+  if(!bulkFile){showNotif('Select a CSV file first','warning');return;}
+  if(!DEMO_MODE){showNotif('Bulk migration requires backend integration','warning');return;}
+  showNotif('Batch queued successfully!','success');
+}
+
+// ── CONNECTIONS ───────────────────────────────────────
+function showAddConn(){
+  const f=document.getElementById('add-conn-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+}
+function saveConn(){
+  if(!requireRole('operator'))return;
+  const name=document.getElementById('conn-name').value||'New Connection';
+  const host=document.getElementById('conn-host').value||'imap.server.com';
+  const enc=document.getElementById('conn-enc').value;
+  const list=document.getElementById('conn-list');
+  const placeholder=list.querySelector('.empty-list');if(placeholder)placeholder.remove();
+  const d=document.createElement('div');d.className='conn-card';
+  d.innerHTML=`<div class="conn-icon">📧</div><div class="conn-info"><div class="conn-name">${name}</div><div class="conn-host">${host}:993 — ${enc}</div></div><span class="badge badge-green" style="flex-shrink:0;">● Connected</span><div class="conn-actions"><button class="btn btn-outline btn-sm" onclick="showNotif('Test OK ✓','success')">Test</button><button class="btn btn-danger-outline btn-sm" onclick="this.closest('.conn-card').remove()">Delete</button></div>`;
+  list.appendChild(d);
+  document.getElementById('add-conn-form').style.display='none';
+  showNotif('Connection "'+name+'" saved!','success');
+}
+
+// ── ACCOUNTS ──────────────────────────────────────────
+function showAddAcct(){
+  const f=document.getElementById('add-acct-form');
+  f.style.display=f.style.display==='none'?'block':'none';
+}
+function saveAcct(){
+  if(!requireRole('operator'))return;
+  const email=document.getElementById('acct-email').value.trim();
+  if(!email){showNotif('Email address is required','warning');return;}
+  const init=email.split('@')[0].slice(0,2).toUpperCase();
+  const list=document.getElementById('acct-list');
+  const placeholder=list.querySelector('.empty-list');if(placeholder)placeholder.remove();
+  const d=document.createElement('div');d.className='acct-card';d.onclick=function(){toggleAcctSelect(this);};
+  d.innerHTML=`<div class="acct-avatar">${init}</div><div><div class="acct-email">${email}</div><div class="acct-host">${document.getElementById('acct-conn').value}</div></div><span class="badge badge-gray" style="margin-left:auto;flex-shrink:0;">Pending</span><div class="acct-check">✓</div>`;
+  list.appendChild(d);
+  document.getElementById('add-acct-form').style.display='none';
+  showNotif('Account '+email+' added!','success');
+}
+function toggleAcctSelect(card){
+  card.classList.toggle('selected');
+  updateSelLabel();
+}
+function selectAllAccts(){
+  document.querySelectorAll('.acct-card').forEach(c=>c.classList.add('selected'));updateSelLabel();
+}
+function clearSelAccts(){
+  document.querySelectorAll('.acct-card').forEach(c=>c.classList.remove('selected'));updateSelLabel();
+}
+function updateSelLabel(){
+  const n=document.querySelectorAll('.acct-card.selected').length;
+  document.getElementById('acct-sel-label').textContent=n+' selected';
+}
+function migrateSelected(){
+  const n=document.querySelectorAll('.acct-card.selected').length;
+  if(!n){showNotif('Select accounts first','success');return;}
+  showNotif(n+' accounts queued for migration!','success');
+}
+
+// ── FOLDER MAPPING ────────────────────────────────────
+function addFolderRow(){
+  if(!requireRole('operator'))return;
+  const c=document.getElementById('folder-rules');
+  const d=document.createElement('div');
+  d.style.cssText='display:grid;grid-template-columns:1fr 24px 1fr 36px;gap:8px;margin-bottom:8px;align-items:center;';
+  d.innerHTML=`<div class="ig" style="margin:0;"><input type="text" placeholder="Source folder"></div><div style="text-align:center;color:var(--text3);">→</div><div class="ig" style="margin:0;"><input type="text" placeholder="Dest folder"></div><button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text3)'" onclick="this.closest('div[style*=grid]').remove()">×</button>`;
+  c.appendChild(d);
+}
+
+// ── CHARTS ────────────────────────────────────────────
+function initCharts(){
+  const wc=document.getElementById('weekly-chart');
+  if(wc){wc.innerHTML='';wc.classList.remove('empty');}
+  const mc=document.getElementById('monthly-chart');
+  if(mc){mc.innerHTML='';mc.classList.remove('empty');}
+
+  if(!DEMO_MODE){
+    if(wc){wc.classList.add('empty');wc.innerHTML='<div class="empty-chart">No data</div>';}
+    if(mc){mc.classList.add('empty');mc.innerHTML='<div class="empty-chart">No data</div>';}
+    return;
+  }
+
+  const wData=[42,67,38,80,55,30,68];
+  if(wc){const max=Math.max(...wData);wData.forEach((v,i)=>{const b=document.createElement('div');b.className='mb'+(i===6?' active':'');b.style.height=Math.round((v/max)*100)+'%';wc.appendChild(b);});}
+  const mData=[120,180,90,240,310,280,190,360,410,290,380,450];
+  if(mc){const max=Math.max(...mData);mData.forEach((v,i)=>{const b=document.createElement('div');b.className='mb'+(i===11?' active':'');b.style.height=Math.round((v/max)*100)+'%';mc.appendChild(b);});}
+}
+
+// ── NOTIFICATION ──────────────────────────────────────
+function showNotif(msg,type='success'){
+  const el=document.getElementById('notif');
+  el.className='notif n'+type[0];
+  document.getElementById('notif-icon').textContent=type==='success'?'✓':type==='warning'?'⚠':'✕';
+  document.getElementById('notif-msg').textContent=msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3200);
+}
+
+// ── PASSWORD CHANGE ───────────────────────────────────
+async function changePassword() {
+  if(!currentUser){showNotif('Sign in required','warning');return;}
+  const currentPw = document.getElementById('current-password').value;
+  const newPw = document.getElementById('new-password').value;
+  const confirmPw = document.getElementById('confirm-new-password').value;
+
+  if(!newPw || !confirmPw){
+    showNotif('New password is required','warning');
+    return;
+  }
+  if(newPw.length<8){showNotif('New password must be at least 8 characters','warning');return;}
+  if (newPw !== confirmPw) {
+    showNotif('New passwords do not match!','warning');
+    return;
+  }
+
+  // Production: change password on the server (nginx htpasswd via backend).
+  if(!DEMO_MODE){
+    try{
+      if(!currentPw){showNotif('Current password is required','warning');return;}
+      await apiFetch('/api/auth/me/password',{method:'POST',body:JSON.stringify({current_password:currentPw,new_password:newPw}),headers:{'Content-Type':'application/json'}});
+      document.getElementById('current-password').value='';
+      document.getElementById('new-password').value='';
+      document.getElementById('confirm-new-password').value='';
+      showNotif('Password updated','success');
+    }catch(e){
+      showNotif('Password change failed: '+(e&&e.message?e.message:String(e)),'warning');
+    }
+    return;
+  }
+
+  if (!currentPw) {
+    showNotif('Current password is required!','warning');
+    return;
+  }
+  const users=loadUsers();
+  const u=users.find(x=>x&&x.username===currentUser.username&&x.active!==false);
+  if(!u){showNotif('User not found','warning');return;}
+  let curHash='';
+  try{
+    curHash=await pwHash(currentPw);
+  }catch{
+    showNotif('Password change failed (crypto error). Enable HTTPS.','warning');
+    return;
+  }
+  if(curHash!==u.passwordHash){showNotif('Current password is incorrect','warning');return;}
+  try{
+    u.passwordHash=await pwHash(newPw);
+  }catch{
+    showNotif('Password change failed (crypto error). Enable HTTPS.','warning');
+    return;
+  }
+  saveUsers(users);
+  document.getElementById('current-password').value='';
+  document.getElementById('new-password').value='';
+  document.getElementById('confirm-new-password').value='';
+  showNotif('Password changed successfully','success');
+}
+</script>
+</body>
+</html>

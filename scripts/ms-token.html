@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Microsoft IMAP XOAUTH2 Token</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; }
+      input { width: min(720px, 100%); padding: 10px 12px; font-size: 14px; }
+      button { padding: 10px 14px; font-size: 14px; margin-top: 12px; cursor: pointer; }
+      pre { white-space: pre-wrap; word-break: break-word; background: #111; color: #eee; padding: 12px; border-radius: 8px; margin-top: 14px; }
+      .muted { color: #555; font-size: 13px; margin-top: 10px; max-width: 720px; }
+      .row { margin-top: 10px; }
+    </style>
+  </head>
+  <body>
+    <h2>Microsoft IMAP XOAUTH2 Token Generator</h2>
+
+    <div class="row">
+      <div><b>Client ID</b> (from Entra/Azure “App registrations”):</div>
+      <input id="clientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+    </div>
+
+    <div class="row">
+      <button id="btn">Sign in &amp; get access token</button>
+    </div>
+
+    <div class="row">
+      <button id="copyBtn" disabled>Copy token</button>
+      <span id="copyStatus" class="muted"></span>
+    </div>
+
+    <div class="muted">
+      For personal <code>@outlook.com</code> accounts this uses the <code>consumers</code> authority and requests the
+      <code>https://outlook.office.com/IMAP.AccessAsUser.All</code> scope. Tokens expire; generate a fresh one when needed.
+    </div>
+
+    <pre id="out">Paste your Client ID, then click the button.</pre>
+
+    <script>
+      const out = document.getElementById("out");
+      const btn = document.getElementById("btn");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyStatus = document.getElementById("copyStatus");
+
+      const authority = "https://login.microsoftonline.com/consumers";
+      const scopes = ["https://outlook.office.com/IMAP.AccessAsUser.All"];
+      // Redirect URI must match an entry in Entra App Registration → Authentication → SPA.
+      // Microsoft only allows http:// redirects for localhost.
+      const isLocalhost = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      const redirectUri = isLocalhost ? (location.origin + "/") : (location.origin + location.pathname);
+
+      let lastAccessToken = "";
+
+      function setOut(msg) {
+        out.textContent = msg;
+        lastAccessToken = "";
+        copyBtn.disabled = true;
+        copyStatus.textContent = "";
+      }
+
+      function setToken(token) {
+        out.textContent = token;
+        lastAccessToken = token || "";
+        copyBtn.disabled = !lastAccessToken;
+        copyStatus.textContent = "";
+      }
+
+      async function copyTextToClipboard(text) {
+        if (!text) return false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_e) {
+          // Fall back below.
+        }
+        try {
+          const el = document.createElement("textarea");
+          el.value = text;
+          el.setAttribute("readonly", "");
+          el.style.position = "absolute";
+          el.style.left = "-9999px";
+          document.body.appendChild(el);
+          el.select();
+          el.setSelectionRange(0, el.value.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(el);
+          return ok;
+        } catch (_e) {
+          return false;
+        }
+      }
+
+      copyBtn.onclick = async () => {
+        const ok = await copyTextToClipboard(lastAccessToken);
+        copyStatus.textContent = ok ? "Copied." : "Copy failed.";
+      };
+
+      async function loadMsal() {
+        if (window.msal) return;
+        const cdns = [
+          // Local fallback (place the file next to this HTML)
+          location.origin + location.pathname.replace(/\/[^/]*$/, "/msal-browser.min.js"),
+          location.origin + location.pathname.replace(/\/[^/]*$/, "/vendor/msal-browser.min.js"),
+          "https://alcdn.msauth.net/browser/2.39.0/js/msal-browser.min.js",
+          "https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.39.0/dist/msal-browser.min.js",
+          "https://unpkg.com/@azure/msal-browser@2.39.0/dist/msal-browser.min.js",
+        ];
+
+        for (const url of cdns) {
+          setOut("Loading MSAL...\n" + url);
+          try {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement("script");
+              s.src = url;
+              s.async = true;
+              s.onload = resolve;
+              s.onerror = reject;
+              document.head.appendChild(s);
+            });
+          } catch (_e) {
+            continue;
+          }
+          if (window.msal) return;
+        }
+        throw new Error(
+          "Failed to load MSAL library.\n\n" +
+          "Fix options:\n" +
+          "1) Disable adblock/privacy extensions for localhost and try again.\n" +
+          "2) Try a different browser/profile (Edge InPrivate).\n" +
+          "3) Download msal-browser.min.js and save it next to this file as scripts/msal-browser.min.js,\n" +
+          "   then reload http://localhost:8000/scripts/ms-token.html\n" +
+          "4) Use the Python device-code script: scripts/ms_token.py\n"
+        );
+      }
+
+      btn.onclick = async () => {
+        try {
+          if (location.protocol === "file:") {
+            setOut(
+              "This page must be opened over http://localhost (not file://).\n\n" +
+              "Quick fix:\n" +
+              "1) Open Command Prompt\n" +
+              "2) cd into this repo folder\n" +
+              "3) run: python -m http.server 8000\n" +
+              "4) open: http://localhost:8000/scripts/ms-token.html\n"
+            );
+            return;
+          }
+
+          const clientId = (document.getElementById("clientId").value || "").trim();
+          if (!clientId) {
+            setOut("Missing Client ID.");
+            return;
+          }
+
+          await loadMsal();
+
+          setOut("Signing in...\n\nRedirect URI (must be registered in Entra App):\n" + redirectUri);
+          const msalInstance = new msal.PublicClientApplication({
+            auth: {
+              clientId,
+              authority,
+              redirectUri,
+            },
+            cache: { cacheLocation: "sessionStorage" },
+          });
+
+          const login = await msalInstance.loginPopup({ scopes });
+          const token = await msalInstance
+            .acquireTokenSilent({ scopes, account: login.account })
+            .catch(() => msalInstance.acquireTokenPopup({ scopes }));
+
+          if (token.accessToken) {
+            setToken(token.accessToken);
+          } else {
+            setOut("(no access_token returned)");
+          }
+        } catch (e) {
+          const msg = e && e.message ? e.message : String(e);
+          const isRedirectUriError = msg.includes("redirect_uri");
+          const isCorsRedemptionError = msg.includes("AADSTS90023") || msg.includes("90023");
+          const extra =
+            isRedirectUriError
+              ? "\n\nFix:\n- In Entra/Azure App registrations → Authentication → Add a platform: Single-page application (SPA)\n" +
+                "- Add this Redirect URI exactly (including http/https, host, port, slash):\n" +
+                redirectUri +
+                "\n\nNotes:\n- If you open the page as http://127.0.0.1:8000/... then register 127.0.0.1 too (localhost ≠ 127.0.0.1).\n"
+              : isCorsRedemptionError
+                ? "\n\nFix (AADSTS90023):\n" +
+                  "- In Entra/Azure App registrations → Authentication:\n" +
+                  "  1) Add a platform: Single-page application (SPA)\n" +
+                  "  2) Add this Redirect URI under SPA:\n" +
+                  "     " + redirectUri + "\n" +
+                  "- Then reload this page and try again.\n\n" +
+                  "Why this happens:\n" +
+                  "- Token redemption from a browser is only allowed for apps configured as SPA (or certain native apps with explicit CORS allowlisting).\n\n" +
+                  "Workaround:\n" +
+                  "- Use the Python device-code flow instead:\n" +
+                  "  python scripts/ms_token.py --client-id <your-client-id>\n"
+              : "";
+          setOut("Error:\n" + msg + extra);
+        }
+      };
+    </script>
+  </body>
+</html>
